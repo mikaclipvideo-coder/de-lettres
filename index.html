@@ -72,6 +72,8 @@ h1,h2{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;text-wrap:balance}
 .lab small{font:700 calc(var(--s) * .13)/1 Nunito,sans-serif;color:#56608a}
 .cross{width:62%;height:auto}
 .lab .tw{font-size:calc(var(--s) * .3);white-space:nowrap}
+.face.speed{background:radial-gradient(circle at 30% 25%,#ff7a6e 0%,#e23b2e 50%,#b5221a 100%);color:#fff;box-shadow:inset 0 0 0 2px rgba(0,0,0,.1),inset -6px -8px 18px rgba(0,0,0,.25)}
+.face.speed svg{width:66%;height:auto}
 .pips{width:76%;height:76%;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);place-items:center}
 .pips i{width:62%;aspect-ratio:1;border-radius:50%}
 .pips i.on{background:radial-gradient(circle at 35% 30%,#3a3f55,#0d1020);box-shadow:inset 0 2px 2px rgba(0,0,0,.5)}
@@ -129,9 +131,9 @@ h2{font-size:26px;margin:0;font-weight:600}
 @media(max-width:600px){
   .stage{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:max(20px,env(safe-area-inset-bottom))}
   .stage h1{font-size:28px;margin-bottom:10px}
-  .tabs{flex-wrap:nowrap;gap:4px;margin-bottom:8px}.tab{padding:0 9px;font-size:14px;min-height:40px}
+  .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%;max-width:380px;margin-bottom:8px}.tab{padding:0 6px;font-size:15px;min-height:40px}
   .seg button{min-height:36px}.opts{gap:6px 14px}
-  .n1 .scene{--s:min(50vw,27svh)}.n2 .scene{--s:min(36vw,22svh)}.n3 .scene{--s:min(25vw,18svh)}
+  .n1 .scene{--s:min(50vw,27svh)}.n2 .scene{--s:min(36vw,22svh)}.n3 .scene{--s:min(23vw,18svh)}
   .roll{width:min(100%,340px);font-size:21px}
   .result{font-size:17px;margin-top:12px}
   .more{display:inline-block;margin-top:4px}
@@ -139,7 +141,6 @@ h2{font-size:26px;margin:0;font-weight:600}
   .tools .btn{flex:1 1 100%}
   h2{font-size:22px}
 }
-@media(max-width:385px){.tabs{flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){.cube{transition-duration:.35s !important}.rolling .hop,.rolling .shadow{animation:none}}
 </style>
 </head>
@@ -152,6 +153,7 @@ h2{font-size:26px;margin:0;font-weight:600}
     <button class="tab" role="tab" data-m="couleurs" type="button">Couleurs</button>
     <button class="tab" role="tab" data-m="maisons" type="button">Maisons</button>
     <button class="tab" role="tab" data-m="perso" type="button">Perso</button>
+    <button class="tab" role="tab" data-m="monopoly" type="button">Monopoly</button>
   </div>
   <div class="opts" id="opts"></div>
   <div class="dice" id="dice" aria-hidden="true"></div>
@@ -167,6 +169,15 @@ h2{font-size:26px;margin:0;font-weight:600}
       <div class="head"><h2>Les lettres</h2><span class="count" id="count"></span></div>
       <div class="grid" id="grid"></div>
       <p class="hint">Une lettre sortie est barrée et ne peut plus revenir avant la remise à zéro. Touche une lettre pour la barrer ou la remettre en jeu à la main.</p>
+    </div>
+    <div id="monoBox">
+      <div class="head"><h2>Comment ça marche</h2><span class="count" id="dblCount"></span></div>
+      <ul class="hint rules">
+        <li><b>Double</b> (deux dés pareils) : tu avances, puis tu rejoues.</li>
+        <li><b>3 doubles de suite</b> : direction la prison, le compteur repart à zéro.</li>
+        <li><b>Dé rapide</b> (en option) : <b>1, 2 ou 3</b> s'ajoutent au total ; <b>Bus</b> : tu avances au choix de l'un des deux dés ou du total ; <b>★</b> : après ton déplacement, avance jusqu'à la prochaine propriété libre.</li>
+        <li><b>Triple</b> (les trois dés pareils) : va sur la case de ton choix.</li>
+      </ul>
     </div>
     <div id="persoBox">
       <div class="head"><h2>Les faces de ton dé</h2></div>
@@ -208,7 +219,8 @@ const MODES = {
   chiffres:{title:'Dés à chiffres', hist:'Derniers lancers'},
   couleurs:{title:'Dés de couleurs', hist:'Derniers lancers'},
   maisons:{title:'Dé des maisons', hist:'Derniers lancers'},
-  perso:{title:'Dé personnalisé', hist:'Derniers lancers'}};
+  perso:{title:'Dé personnalisé', hist:'Derniers lancers'},
+  monopoly:{title:'Dés Monopoly', hist:'Derniers lancers'}};
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -232,6 +244,8 @@ if (![6,8,10,12,20].includes(st.sides)) st.sides = 6;
 if (!HOUSE_SETS[st.houses]) st.houses = '12';
 if (!MODES[st.mode]) st.mode = 'lettres';
 if (st.count.perso > 2) st.count.perso = 2;
+st.speed = st.speed ? 1 : 0;
+st.dbl = +st.dbl || 0;  // doubles de suite
 if (![2,3,4,5,6].includes(st.players)) st.players = 2;
 st.pl = 0; // face du 1er dé Perso visible
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
@@ -239,7 +253,7 @@ if (MODES[location.hash.slice(1)]) st.mode = location.hash.slice(1);
 
 let cubes = [], rolling = false, resetArmed = null, timers = [];
 const available = () => ABC.filter(l => !st.used.includes(l));
-const diceCount = () => st.mode === 'lettres' ? 1 : (st.count[st.mode] || 1);
+const diceCount = () => st.mode === 'lettres' ? 1 : st.mode === 'monopoly' ? 2 + st.speed : (st.count[st.mode] || 1);
 
 // ---------- dessin des faces ----------
 function houseSvg(hotel) {
@@ -254,6 +268,11 @@ function faceHTML(v) {
   if (v.kind === 'home') {
     if (v.val === 'H') return {cls:'', html:`<div class="homes hotel">${houseSvg(true)}</div>`};
     return {cls:'', html:`<div class="homes${v.val === 1 ? ' one' : ''}">${houseSvg().repeat(v.val)}</div>`};
+  }
+  if (v.kind === 'speed') {
+    if (v.val === 'bus') return {cls:'speed', html:'<svg viewBox="0 0 40 30"><rect x="3" y="3" width="34" height="19" rx="4" fill="#fff"/><rect x="7" y="7" width="7" height="6" rx="1" fill="#e23b2e"/><rect x="16.5" y="7" width="7" height="6" rx="1" fill="#e23b2e"/><rect x="26" y="7" width="7" height="6" rx="1" fill="#e23b2e"/><circle cx="11" cy="23" r="4" fill="#1b1b2a" stroke="#fff" stroke-width="1.5"/><circle cx="29" cy="23" r="4" fill="#1b1b2a" stroke="#fff" stroke-width="1.5"/></svg>'};
+    if (v.val === 'star') return {cls:'speed', html:'<svg viewBox="0 0 40 40"><path d="M20 3l5 11 12 1.3-9 8 2.7 11.7L20 29l-10.7 6 2.7-11.7-9-8L15 14z" fill="#ffd23f" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>'};
+    return {cls:'speed', html:`<span class="t1">${v.val}</span>`};
   }
   if (v.kind === 'cross') return {cls:'', html:'<svg class="cross" viewBox="0 0 40 40"><path d="M9 9 31 31M31 9 9 31" stroke="#d8342b" stroke-width="7" stroke-linecap="round"/></svg>'};
   if (v.kind === 'lab') {
@@ -310,6 +329,7 @@ function dieFaces(k = 0) {
     case 'chiffres': return st.sides === 6 ? {fixed: PIP_FACES.map(n => ({kind:'pips', val:n}))} : {dyn: () => ({kind:'txt', val: 1 + rnd(st.sides)})};
     case 'couleurs': return {fixed: COLORS.map((_, i) => ({kind:'col', val:i}))};
     case 'maisons':  return {fixed: HOUSE_SETS[st.houses].faces.map(n => ({kind:'home', val:n}))};
+    case 'monopoly': return k < 2 ? {fixed: PIP_FACES.map(n => ({kind:'pips', val:n}))} : {fixed: [1,2,3,'bus','bus','star'].map(v => ({kind:'speed', val:v}))};
     case 'perso':    return {fixed: st.perso.map(t => ({kind:'txt', val: t.trim() || '—'}))};
     default:         return {dyn: () => ({kind:'txt', val: pick(available().length ? available() : ABC)})};
   }
@@ -407,6 +427,20 @@ function showResult(vals) {
     }
     case 'couleurs': html = vals.map(i => `<span class="dot" style="background:${COLORS[i].c}"></span> <b>${COLORS[i].n}</b>`).join(' '); break;
     case 'maisons': html = vals.map(v => `<b>${homeName(v)}</b>`).join(' + '); break;
+    case 'monopoly': {
+      const [a, b, sp] = vals, num = typeof sp === 'number';
+      const total = a + b + (num ? sp : 0);
+      html = `${a} + ${b}${num ? ' + ' + sp : ''} =<b>${total}</b>`;
+      const tags = [];
+      if (num && a === b && b === sp) { tags.push('Triple : va où tu veux !'); st.dbl = 0; }
+      else if (a === b) { st.dbl++; if (st.dbl >= 3) { tags.push('3 doubles : en prison !'); st.dbl = 0; } else tags.push('Double ! Rejoue'); }
+      else st.dbl = 0;
+      if (sp === 'bus') tags.push('Bus : ' + a + ', ' + b + ' ou ' + (a + b));
+      if (sp === 'star') tags.push('★ Propriété suivante');
+      tag = tags.join('</span><span class="tag">');
+      save();
+      break;
+    }
     case 'perso': html = persoText(vals, true); break;
     default: html = `Lettre tirée :<b>${esc(vals[0])}</b>`;
   }
@@ -424,6 +458,7 @@ function renderOpts() {
   else h += `<div class="opt">Dés ${seg('count', (m === 'maisons' || m === 'perso' ? [1,2] : [1,2,3]).map(n => [n, n]), st.count[m])}</div>`;
   if (m === 'chiffres') h += `<div class="opt">Faces ${seg('sides', [6,8,10,12,20].map(n => [n, n]), st.sides)}</div>`;
   if (m === 'perso' && st.count.perso === 2) h += `<div class="opt">Joueurs ${seg('players', [2,3,4,5,6].map(n => [n, n]), st.players)}</div>`;
+  if (m === 'monopoly') h = `<div class="opt">Dé rapide ${seg('speed', [[0,'Non'],[1,'Oui']], st.speed)}</div>`;
   if (m === 'maisons') h += `<div class="opt">Faces ${seg('houses', Object.entries(HOUSE_SETS).map(([k, o]) => [k, o.label]), st.houses)}</div>`;
   $('opts').innerHTML = h;
 }
@@ -432,6 +467,7 @@ function histItem(e) {
     case 'chiffres': return e.v.length > 1 ? `${e.v.join('+')} = ${e.v.reduce((a, b) => a + b, 0)}` : String(e.v[0]);
     case 'couleurs': return e.v.map(i => `<span class="dot" style="background:${COLORS[i].c}" title="${COLORS[i].n}"></span>`).join('');
     case 'maisons': return e.v.map(homeName).join(' + ');
+    case 'monopoly': { const [a, b, sp] = e.v, num = typeof sp === 'number'; return `${a}+${b}${sp !== undefined ? '+' + (num ? sp : sp === 'bus' ? 'Bus' : '★') : ''} = ${a + b + (num ? sp : 0)}${a === b ? ' · D' : ''}`; }
     case 'perso': return persoText(e.v, false);
     default: return e.v.map(esc).join(' · ');
   }
@@ -442,6 +478,8 @@ function render() {
   document.querySelectorAll('#opts button').forEach(b => b.disabled = rolling);
   $('lettersBox').hidden = !letters;
   $('persoBox').hidden = m !== 'perso';
+  $('monoBox').hidden = m !== 'monopoly';
+  $('dblCount').textContent = st.dbl ? `Doubles de suite : ${st.dbl}` : '';
   $('reset').hidden = !letters;
   $('histTitle').textContent = MODES[m].hist;
   document.title = MODES[m].title;
@@ -496,6 +534,7 @@ $('opts').addEventListener('click', e => {
   if (k === 'sides') st.sides = +v;
   if (k === 'houses') st.houses = v;
   if (k === 'players') st.players = +v;
+  if (k === 'speed') st.speed = +v;
   save(); renderOpts(); buildDice(); render();
 });
 rollBtn.addEventListener('click', () => (st.mode === 'lettres' && !available().length)
