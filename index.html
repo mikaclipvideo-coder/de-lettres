@@ -61,7 +61,9 @@ h1,h2{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;text-wrap:balance}
 .f4{transform:rotateX(90deg) translateZ(var(--h))}.f5{transform:rotateX(-90deg) translateZ(var(--h))}
 .face.win{color:#d8342b}
 .face .t2{font-size:calc(var(--s) * .44)}
-.face .t3{font-size:calc(var(--s) * .19);line-height:1.05;padding:0 10%;overflow-wrap:anywhere;text-align:center}
+.face .t4{font-size:calc(var(--s) * .15)}
+.face .t3{font-size:calc(var(--s) * .19)}
+.face .t3,.face .t4{line-height:1.05;padding:0 10%;overflow-wrap:anywhere;text-align:center}
 .face.col{background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.5),transparent 55%),var(--fc);
   box-shadow:inset 0 0 0 2px rgba(0,0,0,.1),inset -6px -8px 18px rgba(0,0,0,.25)}
 .face.col span{position:absolute;bottom:9%;font:700 calc(var(--s) * .13)/1 Nunito,sans-serif;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45)}
@@ -164,7 +166,7 @@ h2{font-size:26px;margin:0;font-weight:600}
     <div id="persoBox">
       <div class="head"><h2>Les faces de ton dé</h2></div>
       <div class="edit" id="edit"></div>
-      <p class="hint">Écris ce que tu veux sur chacune des 6 faces : un mot, un chiffre, une action.</p>
+      <p class="hint">Écris ce que tu veux sur chacune des 6 faces : un mot, un chiffre, une action. Avec 2 dés, le 2e est un dé classique de 1 à 6 qui donne le nombre de cases.</p>
     </div>
     <div class="head" style="margin:26px 0 0"><h2 id="histTitle">Tirages</h2></div>
     <ol class="hist" id="hist"></ol>
@@ -217,6 +219,7 @@ if (!st.hist || typeof st.hist !== 'object') st.hist = {};
 if (![6,8,10,12,20].includes(st.sides)) st.sides = 6;
 if (!HOUSE_SETS[st.houses]) st.houses = '12';
 if (!MODES[st.mode]) st.mode = 'lettres';
+if (st.count.perso > 2) st.count.perso = 2;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
 if (MODES[location.hash.slice(1)]) st.mode = location.hash.slice(1);
 
@@ -239,7 +242,7 @@ function faceHTML(v) {
     return {cls:'', html:`<div class="homes${v.val === 1 ? ' one' : ''}">${houseSvg().repeat(v.val)}</div>`};
   }
   const t = String(v.val);
-  return {cls:'', html:`<span class="${t.length <= 1 ? 't1' : t.length <= 2 ? 't2' : 't3'}">${esc(t)}</span>`};
+  return {cls:'', html:`<span class="${t.length <= 1 ? 't1' : t.length <= 2 ? 't2' : t.length <= 5 ? 't3' : 't4'}">${esc(t)}</span>`};
 }
 function setFace(el, v, win) {
   const f = faceHTML(v);
@@ -249,7 +252,9 @@ function setFace(el, v, win) {
 }
 
 // Faces d'un dé selon le mode. "fixed" = vrai dé à 6 faces fixes ; "dyn" = faces tirées au hasard.
-function dieFaces() {
+// En mode Perso, le 2e dé est un dé classique de 1 à 6 (nombre de cases).
+function dieFaces(k = 0) {
+  if (st.mode === 'perso' && k === 1) return {fixed: PIP_FACES.map(n => ({kind:'pips', val:n}))};
   switch (st.mode) {
     case 'chiffres': return st.sides === 6 ? {fixed: PIP_FACES.map(n => ({kind:'pips', val:n}))} : {dyn: () => ({kind:'txt', val: 1 + rnd(st.sides)})};
     case 'couleurs': return {fixed: COLORS.map((_, i) => ({kind:'col', val:i}))};
@@ -265,8 +270,7 @@ function buildDice() {
   diceBox.innerHTML = [...Array(n)].map(() => `<div class="scene"><div class="shadow"></div><div class="hop"><div class="tilt"><div class="cube">${
     [0,1,2,3,4,5].map(i => `<div class="face f${i}" data-i="${i}"></div>`).join('')}</div></div></div></div>`).join('');
   cubes = [...diceBox.querySelectorAll('.scene')].map(sc => ({sc, cube: sc.querySelector('.cube'), faces: [...sc.querySelectorAll('.face')], rx: 0, ry: 0}));
-  const F = dieFaces();
-  cubes.forEach(c => c.faces.forEach((f, i) => setFace(f, F.fixed ? F.fixed[i] : F.dyn())));
+  cubes.forEach((c, k) => { const F = dieFaces(k); c.faces.forEach((f, i) => setFace(f, F.fixed ? F.fixed[i] : F.dyn())); });
   if (st.mode === 'lettres' && st.used.length) setFace(cubes[0].faces[0], {kind:'txt', val: st.used[st.used.length - 1]}, true);
 }
 
@@ -296,10 +300,10 @@ function roll() {
   if (rolling) return;
   if (st.mode === 'lettres' && !available().length) return;
   rolling = true; disarm();
-  const F = dieFaces(), outs = [];
+  const outs = [];
   let longest = 0;
   cubes.forEach((c, k) => {
-    const face = rnd(6), dur = reduce ? 350 : 2100 + rnd(500) + k * 120;
+    const F = dieFaces(k), face = rnd(6), dur = reduce ? 350 : 2100 + rnd(500) + k * 120;
     longest = Math.max(longest, dur);
     let val;
     if (F.fixed) { val = F.fixed[face]; c.faces.forEach((f, i) => setFace(f, F.fixed[i])); }
@@ -350,7 +354,7 @@ function showResult(vals) {
     }
     case 'couleurs': html = vals.map(i => `<span class="dot" style="background:${COLORS[i].c}"></span> <b>${COLORS[i].n}</b>`).join(' '); break;
     case 'maisons': html = vals.map(v => `<b>${homeName(v)}</b>`).join(' + '); break;
-    case 'perso': html = vals.map(v => `<b>${esc(v)}</b>`).join(' · '); break;
+    case 'perso': html = `<b>${esc(vals[0])}</b>` + (vals.length > 1 ? ` de<b>${vals[1]}</b>case${vals[1] > 1 ? 's' : ''}` : ''); break;
     default: html = `Lettre tirée :<b>${esc(vals[0])}</b>`;
   }
   result.innerHTML = html + (tag ? `<span class="tag">${tag}</span>` : '');
@@ -364,7 +368,7 @@ function renderOpts() {
   const m = st.mode;
   let h = '';
   if (m === 'lettres') h = '<div class="opt">Chaque lettre ne sort qu\'une fois, jusqu\'à la remise à zéro.</div>';
-  else h += `<div class="opt">Dés ${seg('count', (m === 'maisons' ? [1,2] : [1,2,3]).map(n => [n, n]), st.count[m])}</div>`;
+  else h += `<div class="opt">Dés ${seg('count', (m === 'maisons' || m === 'perso' ? [1,2] : [1,2,3]).map(n => [n, n]), st.count[m])}</div>`;
   if (m === 'chiffres') h += `<div class="opt">Faces ${seg('sides', [6,8,10,12,20].map(n => [n, n]), st.sides)}</div>`;
   if (m === 'maisons') h += `<div class="opt">Faces ${seg('houses', Object.entries(HOUSE_SETS).map(([k, o]) => [k, o.label]), st.houses)}</div>`;
   $('opts').innerHTML = h;
@@ -374,6 +378,7 @@ function histItem(e) {
     case 'chiffres': return e.v.length > 1 ? `${e.v.join('+')} = ${e.v.reduce((a, b) => a + b, 0)}` : String(e.v[0]);
     case 'couleurs': return e.v.map(i => `<span class="dot" style="background:${COLORS[i].c}" title="${COLORS[i].n}"></span>`).join('');
     case 'maisons': return e.v.map(homeName).join(' + ');
+    case 'perso': return esc(e.v[0]) + (e.v.length > 1 ? ` · ${e.v[1]} case${e.v[1] > 1 ? 's' : ''}` : '');
     default: return e.v.map(esc).join(' · ');
   }
 }
@@ -469,7 +474,7 @@ $('reset').addEventListener('click', () => {
 $('edit').addEventListener('input', e => {
   const i = +e.target.dataset.i; if (isNaN(i)) return;
   st.perso[i] = e.target.value; save();
-  if (!rolling) cubes.forEach(c => setFace(c.faces[i], {kind:'txt', val: st.perso[i].trim() || '—'}));
+  if (!rolling && cubes[0]) setFace(cubes[0].faces[i], {kind:'txt', val: st.perso[i].trim() || '—'});
 });
 addEventListener('hashchange', () => { const m = location.hash.slice(1); if (MODES[m] && m !== st.mode) setMode(m); });
 
