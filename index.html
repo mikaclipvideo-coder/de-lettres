@@ -10,18 +10,18 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Dé à lettres">
+<meta name="apple-mobile-web-app-title" content="Dés">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Dé à lettres</title>
+<title>Dés : lettres, chiffres, couleurs</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: joyeux, comme un jeu de société posé sur la table.
-   IDEA: le couvercle d'une boîte de jeu, avec un gros dé en ivoire au centre.
-   PICTURE: un cube 3D qui roule, rebondit et s'arrête sur la lettre tirée.
-   COLOUR and TYPE: bleu roi plein, dé ivoire, jaune vif en accent ; Fredoka + Nunito.
-   LAYOUT: bande bleue avec le dé et le bouton, puis la grille A–Z et l'historique. */
+/* VOICE: joyeux, comme une boîte de jeux de société.
+   IDEA: le couvercle d'une boîte de jeu avec un ou plusieurs gros dés en ivoire.
+   PICTURE: des cubes 3D qui roulent, rebondissent et s'arrêtent sur une face.
+   COLOUR and TYPE: bleu roi plein, dés ivoire, jaune vif en accent ; Fredoka + Nunito.
+   LAYOUT: onglets des modes, options, dés et bouton dans la bande bleue ; détails dessous. */
 :root{color-scheme:light dark;
   --bg:light-dark(#eef1fb,#0c1230);--ink:light-dark(#101a3d,#eef1fb);--muted:light-dark(#56608a,#a7b0d6);
   --field:light-dark(#2448d8,#1a2c8a);--field2:light-dark(#1735b0,#111d63);
@@ -31,28 +31,53 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
 .band{padding:clamp(28px,4vw,64px) max(5vw,16px,env(safe-area-inset-right)) clamp(28px,4vw,64px) max(5vw,16px,env(safe-area-inset-left))}
+button,input{font:inherit}
 button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-h1,h2,.big{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;text-wrap:balance}
-.stage{padding-top:max(22px,env(safe-area-inset-top)) !important;background:radial-gradient(120% 90% at 50% 30%,var(--field) 0%,var(--field2) 100%);color:#fff;text-align:center;padding-top:clamp(22px,3vw,40px)}
-.stage h1{font-size:clamp(32px,5vw,48px);margin:0 0 4px;font-weight:700}
-.stage p.sub{margin:0 auto;color:#dfe5ff;max-width:52ch}
-.scene{cursor:pointer;-webkit-tap-highlight-color:transparent;width:var(--s);height:calc(var(--s) * 1.55);margin:12px auto 0;perspective:900px;position:relative;--s:clamp(150px,34vw,210px);--h:calc(var(--s) / 2)}
+h1,h2{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;text-wrap:balance}
+.stage{padding-top:max(20px,env(safe-area-inset-top)) !important;background:radial-gradient(120% 90% at 50% 30%,var(--field) 0%,var(--field2) 100%);color:#fff;text-align:center}
+.stage h1{font-size:clamp(28px,4.4vw,44px);margin:0 0 14px;font-weight:700}
+
+.tabs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:0 auto 12px;max-width:640px}
+.tab{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid rgba(255,255,255,.35);background:transparent;color:#fff;font:600 16px/1 Fredoka,sans-serif;cursor:pointer}
+.tab[aria-selected=true]{background:#fff;color:#1735b0;border-color:#fff}
+.opts{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;align-items:center;min-height:44px;font-size:15px;color:#dfe5ff}
+.opt{display:flex;align-items:center;gap:8px}
+.seg{display:inline-flex;background:rgba(0,0,30,.25);border-radius:12px;padding:3px}
+.seg button{min-width:44px;min-height:38px;padding:0 10px;border:0;border-radius:9px;background:transparent;color:#fff;font:600 15px/1 Nunito,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--accentInk)}
+
+.dice{display:flex;justify-content:center;align-items:flex-end;gap:clamp(14px,4vw,40px);margin-top:6px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.scene{width:var(--s);height:calc(var(--s) * 1.55);perspective:900px;position:relative;--h:calc(var(--s) / 2)}
+.n1 .scene{--s:clamp(150px,34vw,210px)}.n2 .scene{--s:clamp(112px,27vw,170px)}.n3 .scene{--s:clamp(86px,22vw,140px)}
 .hop{position:absolute;left:0;right:0;bottom:calc(var(--s) * .3);height:var(--s);transform-style:preserve-3d}
 .tilt{width:100%;height:100%;transform-style:preserve-3d;transform:rotateX(-16deg) rotateY(20deg)}
-.cube{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform 2.4s cubic-bezier(.17,.84,.29,1)}
-.face{position:absolute;inset:0;display:grid;place-items:center;border-radius:18%;
+.cube{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform var(--d,2.4s) cubic-bezier(.17,.84,.29,1)}
+.face{position:absolute;inset:0;display:grid;place-items:center;border-radius:18%;overflow:hidden;
   background:radial-gradient(circle at 30% 25%,#fff 0%,var(--ivory) 45%,var(--ivory2) 100%);
   box-shadow:inset 0 0 0 2px rgba(0,0,0,.06),inset -6px -8px 18px rgba(120,95,40,.22);
-  font:700 calc(var(--s) * .56)/1 Fredoka,sans-serif;color:#162055;backface-visibility:hidden}
-.face.win{color:#d8342b}
+  font:700 calc(var(--s) * .56)/1 Fredoka,sans-serif;color:#162055;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .f0{transform:translateZ(var(--h))}.f1{transform:rotateY(90deg) translateZ(var(--h))}
 .f2{transform:rotateY(180deg) translateZ(var(--h))}.f3{transform:rotateY(-90deg) translateZ(var(--h))}
 .f4{transform:rotateX(90deg) translateZ(var(--h))}.f5{transform:rotateX(-90deg) translateZ(var(--h))}
+.face.win{color:#d8342b}
+.face .t2{font-size:calc(var(--s) * .44)}
+.face .t3{font-size:calc(var(--s) * .19);line-height:1.05;padding:0 10%;overflow-wrap:anywhere;text-align:center}
+.face.col{background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.5),transparent 55%),var(--fc);
+  box-shadow:inset 0 0 0 2px rgba(0,0,0,.1),inset -6px -8px 18px rgba(0,0,0,.25)}
+.face.col span{position:absolute;bottom:9%;font:700 calc(var(--s) * .13)/1 Nunito,sans-serif;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45)}
+.face.col.light span{color:#3a2c00;text-shadow:none}
+.pips{width:76%;height:76%;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);place-items:center}
+.pips i{width:62%;aspect-ratio:1;border-radius:50%}
+.pips i.on{background:radial-gradient(circle at 35% 30%,#3a3f55,#0d1020);box-shadow:inset 0 2px 2px rgba(0,0,0,.5)}
+.pips.red i.on{background:radial-gradient(circle at 35% 30%,#ff6b5e,#b5221a)}
+.homes{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:6%;width:84%;height:84%}
+.homes svg{width:40%;height:auto}.homes.one svg{width:62%}.homes.hotel svg{width:72%}
 .shadow{position:absolute;left:8%;right:8%;bottom:calc(var(--s) * .16);height:calc(var(--s) * .16);border-radius:50%;background:rgba(0,0,20,.45);filter:blur(8px)}
-.rolling .hop{animation:hop 2.4s cubic-bezier(.3,.6,.4,1)}
-.rolling .shadow{animation:shad 2.4s cubic-bezier(.3,.6,.4,1)}
+.rolling .hop{animation:hop var(--d,2.4s) cubic-bezier(.3,.6,.4,1)}
+.rolling .shadow{animation:shad var(--d,2.4s) cubic-bezier(.3,.6,.4,1)}
 @keyframes hop{0%{transform:translateY(0)}18%{transform:translateY(-42%)}40%{transform:translateY(0)}55%{transform:translateY(-16%)}70%{transform:translateY(0)}80%{transform:translateY(-5%)}90%,100%{transform:translateY(0)}}
 @keyframes shad{0%,40%,70%,90%,100%{transform:scale(1);opacity:1}18%{transform:scale(.6);opacity:.45}55%{transform:scale(.82);opacity:.7}}
+
 .roll{font:600 22px/1 Fredoka,sans-serif;background:var(--accent);color:var(--accentInk);border:0;border-radius:999px;padding:18px 44px;min-height:60px;cursor:pointer;
   box-shadow:0 6px 0 #c99a00,0 10px 24px rgba(0,0,0,.3);transition:transform .1s,box-shadow .1s}
 .roll:hover{filter:brightness(1.05)}
@@ -62,8 +87,12 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .zero{margin-top:14px;font:700 16px/1 Nunito,sans-serif;min-height:46px;padding:0 22px;border-radius:999px;border:2px solid rgba(255,255,255,.7);background:transparent;color:#fff;cursor:pointer}
 .zero:hover{background:rgba(255,255,255,.12)}.zero:disabled{opacity:.4;cursor:not-allowed}
 .zero.warn{background:#d8342b;border-color:#d8342b}
-.result{min-height:2.2em;margin:18px 0 0;font-size:19px;color:#e7ebff}
-.result b{font:700 34px/1 Fredoka,sans-serif;color:var(--accent);vertical-align:-4px;margin-left:6px}
+.result{min-height:2.2em;margin:16px 0 0;font-size:19px;color:#e7ebff}
+.result b{font:700 32px/1 Fredoka,sans-serif;color:var(--accent);vertical-align:-4px;margin:0 4px}
+.result .tag{display:inline-block;margin-left:8px;padding:5px 12px;border-radius:999px;background:#d8342b;color:#fff;font:600 16px/1.2 Fredoka,sans-serif;vertical-align:4px}
+.result .dot{width:20px;height:20px;vertical-align:-4px}
+.more{color:#dfe5ff;font-size:14px;text-decoration:none;display:none;padding:10px}
+
 .wrap{max-width:1000px;margin:0 auto}
 .head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 20px;margin-bottom:14px}
 h2{font-size:26px;margin:0;font-weight:600}
@@ -72,62 +101,76 @@ h2{font-size:26px;margin:0;font-weight:600}
 .tile{aspect-ratio:1;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);
   font:600 clamp(18px,2.4vw,24px)/1 Fredoka,sans-serif;cursor:pointer;position:relative;transition:background .2s,color .2s}
 .tile:hover{border-color:var(--field)}
-.tile:focus-visible{outline:3px solid var(--field);outline-offset:2px}
+.tile:focus-visible,.btn:focus-visible,.edit input:focus-visible{outline:3px solid var(--field);outline-offset:2px}
 .tile.used{background:var(--used);color:var(--muted);border-color:transparent}
 .tile.used::after{content:"";position:absolute;left:18%;right:18%;top:50%;height:3px;border-radius:2px;background:#d8342b;transform:rotate(-35deg)}
 .tile.last{box-shadow:0 0 0 3px var(--accent)}
 .hint{color:var(--muted);font-size:14px;margin:10px 0 0}
 .hist{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;padding:0;list-style:none;min-height:36px}
-.hist li{font:600 17px/1 Fredoka,sans-serif;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.hist li{font:600 17px/1 Fredoka,sans-serif;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:flex;align-items:center;gap:5px}
 .hist .empty{background:none;border:0;padding:8px 0;font:15px Nunito,sans-serif;color:var(--muted)}
+.dot{width:16px;height:16px;border-radius:50%;display:inline-block;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
 .tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
 .btn{font:700 15px/1 Nunito,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .btn:hover{border-color:var(--field)}.btn:disabled{opacity:.45;cursor:not-allowed}
-.btn.warn{border-color:#d8342b;color:#d8342b}
-.btn:focus-visible{outline:3px solid var(--field);outline-offset:2px}
-section+section{padding-top:0}
-@media(max-width:700px){.grid{grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}}
+.edit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:6px}
+.edit label{display:grid;gap:4px;font-size:14px;color:var(--muted);font-weight:600}
+.edit input{font-size:16px;min-height:44px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+[hidden]{display:none !important}
+
+@media(max-width:700px){.grid{grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.edit{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){
   .stage{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:max(20px,env(safe-area-inset-bottom))}
-  .stage h1{font-size:30px}.stage p.sub{font-size:14px;max-width:34ch}
-  .scene{--s:min(52vw,30svh)}
+  .stage h1{font-size:28px;margin-bottom:10px}
+  .tabs{flex-wrap:nowrap;gap:4px;margin-bottom:8px}.tab{padding:0 9px;font-size:14px;min-height:40px}
+  .seg button{min-height:36px}.opts{gap:6px 14px}
+  .n1 .scene{--s:min(50vw,27svh)}.n2 .scene{--s:min(36vw,22svh)}.n3 .scene{--s:min(25vw,18svh)}
   .roll{width:min(100%,340px);font-size:21px}
-  .result{font-size:17px;margin-top:14px}
-  .more{margin-top:8px;color:#dfe5ff;font-size:14px;text-decoration:none;display:inline-block;padding:10px}
+  .result{font-size:17px;margin-top:12px}
+  .more{display:inline-block;margin-top:4px}
   .band:last-of-type{padding-bottom:max(28px,env(safe-area-inset-bottom))}
   .tools .btn{flex:1 1 100%}
   h2{font-size:22px}
 }
-@media(min-width:601px){.more{display:none}}
-@media(prefers-reduced-motion:reduce){.cube{transition-duration:.35s}.rolling .hop,.rolling .shadow{animation:none}}
+@media(max-width:385px){.tabs{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){.cube{transition-duration:.35s !important}.rolling .hop,.rolling .shadow{animation:none}}
 </style>
 </head>
 <body>
 <section class="band stage">
-  <h1>Dé à lettres</h1>
-  <p class="sub">Lance le dé : il roule, puis s'arrête sur une lettre. Une lettre sortie ne peut plus revenir.</p>
-  <div class="scene" id="scene" aria-hidden="true">
-    <div class="shadow"></div>
-    <div class="hop"><div class="tilt"><div class="cube" id="cube">
-      <div class="face f0">A</div><div class="face f1">B</div><div class="face f2">C</div>
-      <div class="face f3">D</div><div class="face f4">E</div><div class="face f5">F</div>
-    </div></div></div>
+  <h1>Lance les dés</h1>
+  <div class="tabs" role="tablist" id="tabs">
+    <button class="tab" role="tab" data-m="lettres" type="button">Lettres</button>
+    <button class="tab" role="tab" data-m="chiffres" type="button">Chiffres</button>
+    <button class="tab" role="tab" data-m="couleurs" type="button">Couleurs</button>
+    <button class="tab" role="tab" data-m="maisons" type="button">Maisons</button>
+    <button class="tab" role="tab" data-m="perso" type="button">Perso</button>
   </div>
+  <div class="opts" id="opts"></div>
+  <div class="dice" id="dice" aria-hidden="true"></div>
   <button class="roll" id="roll" type="button">Lancer le dé</button>
   <div><button class="zero" id="reset" type="button">↺ Remise à zéro</button></div>
-  <p class="result" id="result" aria-live="polite">Appuie sur le bouton ou touche le dé.</p>
-  <a class="more" href="#lettres">Voir les lettres ↓</a>
+  <p class="result" id="result" aria-live="polite"></p>
+  <a class="more" href="#details">Voir le détail ↓</a>
 </section>
 
-<section class="band" id="lettres">
+<section class="band" id="details">
   <div class="wrap">
-    <div class="head"><h2>Les lettres</h2><span class="count" id="count"></span></div>
-    <div class="grid" id="grid"></div>
-    <p class="hint">Les lettres barrées sont déjà sorties. Clique sur une lettre pour la barrer ou la remettre en jeu à la main.</p>
-    <div class="head" style="margin:26px 0 0"><h2>Tirages</h2></div>
+    <div id="lettersBox">
+      <div class="head"><h2>Les lettres</h2><span class="count" id="count"></span></div>
+      <div class="grid" id="grid"></div>
+      <p class="hint">Une lettre sortie est barrée et ne peut plus revenir avant la remise à zéro. Touche une lettre pour la barrer ou la remettre en jeu à la main.</p>
+    </div>
+    <div id="persoBox">
+      <div class="head"><h2>Les faces de ton dé</h2></div>
+      <div class="edit" id="edit"></div>
+      <p class="hint">Écris ce que tu veux sur chacune des 6 faces : un mot, un chiffre, une action.</p>
+    </div>
+    <div class="head" style="margin:26px 0 0"><h2 id="histTitle">Tirages</h2></div>
     <ol class="hist" id="hist"></ol>
     <div class="tools">
       <button class="btn" id="undo" type="button">Annuler le dernier tirage</button>
+      <button class="btn" id="clear" type="button">Effacer l'historique</button>
     </div>
   </div>
 </section>
@@ -135,44 +178,99 @@ section+section{padding-top:0}
 <script>
 {
 const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
-const KEY = 'de-lettres-v1';
-// Orientation (rotateX, rotateY) qui amène chaque face devant
-const ORIENT = [[0,0],[0,-90],[0,180],[0,90],[-90,0],[90,0]];
+const KEY = 'des-v2';
+const ORIENT = [[0,0],[0,-90],[0,180],[0,90],[-90,0],[90,0]]; // (rotateX, rotateY) qui met chaque face devant
+const PIP_FACES = [1,2,6,5,3,4];                                // faces opposées = 7, comme un vrai dé
+const PIPS = {1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+const COLORS = [
+  {n:'Rouge',c:'#e23b2e'},{n:'Bleu',c:'#2a6fe0'},{n:'Jaune',c:'#f6c915',light:1},
+  {n:'Vert',c:'#2fa84f'},{n:'Orange',c:'#f08a24'},{n:'Violet',c:'#8b4fd6'}];
+const HOUSE_SETS = {
+  '12':  {label:'1 ou 2', faces:[1,2,1,2,1,2]},
+  '123': {label:'1 à 3', faces:[1,2,3,1,2,3]},
+  'h':   {label:'1 à 4 + hôtel', faces:[1,2,3,4,'H','H']}};
+const MODES = {
+  lettres:{title:'Dé à lettres', hist:'Tirages'},
+  chiffres:{title:'Dés à chiffres', hist:'Derniers lancers'},
+  couleurs:{title:'Dés de couleurs', hist:'Derniers lancers'},
+  maisons:{title:'Dé des maisons', hist:'Derniers lancers'},
+  perso:{title:'Dé personnalisé', hist:'Derniers lancers'}};
+
 const $ = id => document.getElementById(id);
-const cube = $('cube'), scene = $('scene'), rollBtn = $('roll'), result = $('result');
-const faces = [...cube.querySelectorAll('.face')];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd = n => Math.floor(Math.random() * n);
+const pick = a => a[rnd(a.length)];
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const diceBox = $('dice'), rollBtn = $('roll'), result = $('result');
 
-let used = [];          // lettres sorties, dans l'ordre
-let rolling = false, rx = 0, ry = 0, shuffleTimer = null, resetArmed = null;
+// ---------- état (gardé sur le téléphone) ----------
+let st = {mode:'lettres', used:[], hist:{}, count:{chiffres:2,couleurs:1,maisons:1,perso:1}, sides:6, houses:'12',
+  perso:['Avance','Recule','Rejoue','Passe ton tour','Échange','Bonus']};
+try {
+  const s = JSON.parse(localStorage.getItem(KEY) || 'null');
+  if (s && typeof s === 'object') st = {...st, ...s, count:{...st.count, ...(s.count || {})}};
+  else { const old = JSON.parse(localStorage.getItem('de-lettres-v1') || '[]'); if (Array.isArray(old)) st.used = old; }
+} catch (e) {}
+st.used = (Array.isArray(st.used) ? st.used : []).filter(l => ABC.includes(l));
+if (!Array.isArray(st.perso) || st.perso.length !== 6) st.perso = ['1','2','3','4','5','6'];
+if (!st.hist || typeof st.hist !== 'object') st.hist = {};
+if (![6,8,10,12,20].includes(st.sides)) st.sides = 6;
+if (!HOUSE_SETS[st.houses]) st.houses = '12';
+if (!MODES[st.mode]) st.mode = 'lettres';
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+if (MODES[location.hash.slice(1)]) st.mode = location.hash.slice(1);
 
-try { const s = JSON.parse(localStorage.getItem(KEY) || '[]'); if (Array.isArray(s)) used = s.filter(l => ABC.includes(l)); } catch (e) {}
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(used)); } catch (e) {} };
-const available = () => ABC.filter(l => !used.includes(l));
-const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+let cubes = [], rolling = false, resetArmed = null, timers = [];
+const available = () => ABC.filter(l => !st.used.includes(l));
+const diceCount = () => st.mode === 'lettres' ? 1 : (st.count[st.mode] || 1);
 
-function render() {
-  const last = used[used.length - 1];
-  $('grid').innerHTML = ABC.map(l => {
-    const u = used.includes(l);
-    return `<button type="button" class="tile${u ? ' used' : ''}${l === last ? ' last' : ''}" data-l="${l}" aria-pressed="${u}" aria-label="${l}${u ? ', déjà sortie' : ', disponible'}">${l}</button>`;
-  }).join('');
-  const n = available().length;
-  $('count').textContent = n === 0 ? 'Plus aucune lettre' : `${n} lettre${n > 1 ? 's' : ''} restante${n > 1 ? 's' : ''} sur 26`;
-  $('hist').innerHTML = used.length ? used.map(l => `<li>${l}</li>`).join('') : '<li class="empty">Aucun tirage pour l\'instant.</li>';
-  rollBtn.disabled = rolling;
-  rollBtn.textContent = n === 0 ? 'Nouvelle partie' : 'Lancer le dé';
-  $('undo').disabled = rolling || !used.length;
-  $('reset').disabled = rolling || !used.length;
+// ---------- dessin des faces ----------
+function houseSvg(hotel) {
+  const body = hotel ? '#d8342b' : '#2e9e4f', roof = hotel ? '#9e1b15' : '#1d7438';
+  return `<svg viewBox="0 0 40 36"><path d="M3 16 20 3l17 13v2H3z" fill="${roof}"/><rect x="6" y="15" width="28" height="19" rx="2" fill="${body}"/>`
+    + (hotel ? '<text x="20" y="31" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="15" fill="#fff">H</text>'
+             : '<rect x="16" y="22" width="8" height="12" rx="1.5" fill="#fff" opacity=".85"/>') + '</svg>';
+}
+function faceHTML(v) {
+  if (v.kind === 'pips') return {cls:'', html:`<div class="pips${v.val === 1 ? ' red' : ''}">${[...Array(9)].map((_, i) => `<i class="${PIPS[v.val].includes(i) ? 'on' : ''}"></i>`).join('')}</div>`};
+  if (v.kind === 'col') { const c = COLORS[v.val]; return {cls:'col' + (c.light ? ' light' : ''), style:`--fc:${c.c}`, html:`<span>${c.n}</span>`}; }
+  if (v.kind === 'home') {
+    if (v.val === 'H') return {cls:'', html:`<div class="homes hotel">${houseSvg(true)}</div>`};
+    return {cls:'', html:`<div class="homes${v.val === 1 ? ' one' : ''}">${houseSvg().repeat(v.val)}</div>`};
+  }
+  const t = String(v.val);
+  return {cls:'', html:`<span class="${t.length <= 1 ? 't1' : t.length <= 2 ? 't2' : 't3'}">${esc(t)}</span>`};
+}
+function setFace(el, v, win) {
+  const f = faceHTML(v);
+  el.className = `face f${el.dataset.i} ${f.cls}${win ? ' win' : ''}`;
+  el.style.cssText = f.style || '';
+  el.innerHTML = f.html;
 }
 
-function fillFaces(except) {
-  const pool = available();
-  const src = pool.length ? pool : ABC;
-  faces.forEach((f, i) => { if (i !== except) { f.textContent = pick(src); f.classList.remove('win'); } });
+// Faces d'un dé selon le mode. "fixed" = vrai dé à 6 faces fixes ; "dyn" = faces tirées au hasard.
+function dieFaces() {
+  switch (st.mode) {
+    case 'chiffres': return st.sides === 6 ? {fixed: PIP_FACES.map(n => ({kind:'pips', val:n}))} : {dyn: () => ({kind:'txt', val: 1 + rnd(st.sides)})};
+    case 'couleurs': return {fixed: COLORS.map((_, i) => ({kind:'col', val:i}))};
+    case 'maisons':  return {fixed: HOUSE_SETS[st.houses].faces.map(n => ({kind:'home', val:n}))};
+    case 'perso':    return {fixed: st.perso.map(t => ({kind:'txt', val: t.trim() || '—'}))};
+    default:         return {dyn: () => ({kind:'txt', val: pick(available().length ? available() : ABC)})};
+  }
 }
 
-// Petit "tic" sonore pendant la rotation
+function buildDice() {
+  const n = diceCount();
+  diceBox.className = 'dice n' + n;
+  diceBox.innerHTML = [...Array(n)].map(() => `<div class="scene"><div class="shadow"></div><div class="hop"><div class="tilt"><div class="cube">${
+    [0,1,2,3,4,5].map(i => `<div class="face f${i}" data-i="${i}"></div>`).join('')}</div></div></div></div>`).join('');
+  cubes = [...diceBox.querySelectorAll('.scene')].map(sc => ({sc, cube: sc.querySelector('.cube'), faces: [...sc.querySelectorAll('.face')], rx: 0, ry: 0}));
+  const F = dieFaces();
+  cubes.forEach(c => c.faces.forEach((f, i) => setFace(f, F.fixed ? F.fixed[i] : F.dyn())));
+  if (st.mode === 'lettres' && st.used.length) setFace(cubes[0].faces[0], {kind:'txt', val: st.used[st.used.length - 1]}, true);
+}
+
+// ---------- son ----------
 let ctx = null;
 function tick(freq) {
   try {
@@ -184,78 +282,183 @@ function tick(freq) {
   } catch (e) {}
 }
 
-function roll() {
-  const pool = available();
-  if (rolling || !pool.length) return;
-  rolling = true;
-  const letter = pick(pool);
-  const face = Math.floor(Math.random() * 6);
-  faces.forEach(f => f.classList.remove('win'));
-  faces[face].textContent = letter;
-  fillFaces(face);
-
+// ---------- lancer ----------
+function spin(c, face, dur) {
   const [tx, ty] = ORIENT[face];
-  const turnsX = 2 + Math.floor(Math.random() * 2), turnsY = 2 + Math.floor(Math.random() * 2);
-  rx = rx - (((rx % 360) + 360) % 360) + 360 * turnsX + tx;
-  ry = ry - (((ry % 360) + 360) % 360) + 360 * turnsY + ty;
+  c.rx = c.rx - (((c.rx % 360) + 360) % 360) + 360 * (2 + rnd(2)) + tx;
+  c.ry = c.ry - (((c.ry % 360) + 360) % 360) + 360 * (2 + rnd(2)) + ty;
+  c.sc.style.setProperty('--d', dur + 'ms');
+  c.sc.classList.remove('rolling'); void c.sc.offsetWidth; c.sc.classList.add('rolling');
+  c.cube.style.transform = `rotateX(${c.rx}deg) rotateY(${c.ry}deg)`;
+}
 
-  scene.classList.remove('rolling'); void scene.offsetWidth; scene.classList.add('rolling');
-  cube.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
-  result.textContent = 'Le dé roule…';
+function roll() {
+  if (rolling) return;
+  if (st.mode === 'lettres' && !available().length) return;
+  rolling = true; disarm();
+  const F = dieFaces(), outs = [];
+  let longest = 0;
+  cubes.forEach((c, k) => {
+    const face = rnd(6), dur = reduce ? 350 : 2100 + rnd(500) + k * 120;
+    longest = Math.max(longest, dur);
+    let val;
+    if (F.fixed) { val = F.fixed[face]; c.faces.forEach((f, i) => setFace(f, F.fixed[i])); }
+    else {
+      // lettres : uniquement parmi les lettres pas encore sorties
+      val = st.mode === 'lettres' ? {kind:'txt', val: pick(available())} : F.dyn();
+      c.faces.forEach((f, i) => setFace(f, i === face ? val : F.dyn()));
+      let t = 0;
+      const iv = setInterval(() => { c.faces.forEach((f, i) => { if (i !== face) setFace(f, F.dyn()); }); if (++t > 14) clearInterval(iv); }, 110);
+      timers.push(iv);
+    }
+    outs.push({c, face, val});
+    spin(c, face, dur);
+  });
+  if (!reduce) { let t = 0; const iv = setInterval(() => { tick(500 + rnd(400)); if (++t > 14) clearInterval(iv); }, 110); timers.push(iv); }
+  result.textContent = cubes.length > 1 ? 'Les dés roulent…' : 'Le dé roule…';
   render();
 
-  // Les faces cachées changent de lettre pendant que le dé tourne
-  let t = 0;
-  clearInterval(shuffleTimer);
-  shuffleTimer = setInterval(() => { fillFaces(face); tick(500 + Math.random() * 400); if (++t > 14) clearInterval(shuffleTimer); }, 110);
-
   setTimeout(() => {
-    clearInterval(shuffleTimer);
+    timers.forEach(clearInterval); timers = [];
     rolling = false;
-    faces[face].classList.add('win');
-    used.push(letter); save();
-    scene.classList.remove('rolling');
-    result.innerHTML = 'Lettre tirée :<b></b>';
-    result.querySelector('b').textContent = letter;
+    cubes.forEach(c => c.sc.classList.remove('rolling'));
+    const vals = outs.map(o => o.val.val);
+    outs.forEach(o => { if (o.val.kind === 'txt' && st.mode !== 'perso') o.c.faces[o.face].classList.add('win'); });
+    if (st.mode === 'lettres') st.used.push(vals[0]);
+    else {
+      const h = st.hist[st.mode] = st.hist[st.mode] || [];
+      h.unshift({v: vals});
+      if (h.length > 30) h.length = 30;
+    }
+    save();
+    showResult(vals);
     tick(880);
     try { navigator.vibrate && navigator.vibrate(40); } catch (e) {}
     render();
-  }, reduce ? 400 : 2450);
+  }, longest + 50);
 }
 
-rollBtn.addEventListener('click', () => available().length ? roll() : resetAll('Partie terminée : nouvelle partie, les 26 lettres sont de nouveau en jeu.'));
-scene.addEventListener('click', roll);
-document.addEventListener('keydown', e => {
-  if (e.code === 'Space' && !(e.target instanceof HTMLButtonElement)) { e.preventDefault(); roll(); }
-});
+const homeName = v => v === 'H' ? 'Un hôtel' : `${v} maison${v > 1 ? 's' : ''}`;
+function showResult(vals) {
+  let html = '', tag = '';
+  switch (st.mode) {
+    case 'chiffres': {
+      const total = vals.reduce((a, b) => a + b, 0);
+      if (vals.length >= 2 && vals.every(v => v === vals[0])) tag = vals.length === 2 ? 'Double !' : 'Triple !';
+      html = vals.length > 1 ? `${vals.join(' + ')} =<b>${total}</b>` : `Résultat :<b>${total}</b>`;
+      break;
+    }
+    case 'couleurs': html = vals.map(i => `<span class="dot" style="background:${COLORS[i].c}"></span> <b>${COLORS[i].n}</b>`).join(' '); break;
+    case 'maisons': html = vals.map(v => `<b>${homeName(v)}</b>`).join(' + '); break;
+    case 'perso': html = vals.map(v => `<b>${esc(v)}</b>`).join(' · '); break;
+    default: html = `Lettre tirée :<b>${esc(vals[0])}</b>`;
+  }
+  result.innerHTML = html + (tag ? `<span class="tag">${tag}</span>` : '');
+}
 
-$('grid').addEventListener('click', e => {
-  const b = e.target.closest('.tile'); if (!b || rolling) return;
-  const l = b.dataset.l;
-  used = used.includes(l) ? used.filter(x => x !== l) : [...used, l];
-  save(); render();
-});
+// ---------- affichage ----------
+function seg(name, items, cur) {
+  return `<div class="seg" data-k="${name}">${items.map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${String(v) === String(cur)}">${l}</button>`).join('')}</div>`;
+}
+function renderOpts() {
+  const m = st.mode;
+  let h = '';
+  if (m === 'lettres') h = '<div class="opt">Chaque lettre ne sort qu\'une fois, jusqu\'à la remise à zéro.</div>';
+  else h += `<div class="opt">Dés ${seg('count', (m === 'maisons' ? [1,2] : [1,2,3]).map(n => [n, n]), st.count[m])}</div>`;
+  if (m === 'chiffres') h += `<div class="opt">Faces ${seg('sides', [6,8,10,12,20].map(n => [n, n]), st.sides)}</div>`;
+  if (m === 'maisons') h += `<div class="opt">Faces ${seg('houses', Object.entries(HOUSE_SETS).map(([k, o]) => [k, o.label]), st.houses)}</div>`;
+  $('opts').innerHTML = h;
+}
+function histItem(e) {
+  switch (st.mode) {
+    case 'chiffres': return e.v.length > 1 ? `${e.v.join('+')} = ${e.v.reduce((a, b) => a + b, 0)}` : String(e.v[0]);
+    case 'couleurs': return e.v.map(i => `<span class="dot" style="background:${COLORS[i].c}" title="${COLORS[i].n}"></span>`).join('');
+    case 'maisons': return e.v.map(homeName).join(' + ');
+    default: return e.v.map(esc).join(' · ');
+  }
+}
+function render() {
+  const m = st.mode, letters = m === 'lettres', n = available().length;
+  document.querySelectorAll('.tab').forEach(t => { t.setAttribute('aria-selected', String(t.dataset.m === m)); t.disabled = rolling; });
+  document.querySelectorAll('#opts button').forEach(b => b.disabled = rolling);
+  $('lettersBox').hidden = !letters;
+  $('persoBox').hidden = m !== 'perso';
+  $('reset').hidden = !letters;
+  $('histTitle').textContent = MODES[m].hist;
+  document.title = MODES[m].title;
 
-$('undo').addEventListener('click', () => {
-  if (rolling || !used.length) return;
-  const l = used.pop(); save();
-  result.textContent = `La lettre ${l} est remise en jeu.`;
-  render();
-});
+  if (letters) {
+    const last = st.used[st.used.length - 1];
+    $('grid').innerHTML = ABC.map(l => {
+      const u = st.used.includes(l);
+      return `<button type="button" class="tile${u ? ' used' : ''}${l === last ? ' last' : ''}" data-l="${l}" aria-pressed="${u}" aria-label="${l}${u ? ', déjà sortie' : ', disponible'}">${l}</button>`;
+    }).join('');
+    $('count').textContent = n === 0 ? 'Plus aucune lettre' : `${n} lettre${n > 1 ? 's' : ''} restante${n > 1 ? 's' : ''} sur 26`;
+    $('hist').innerHTML = st.used.length ? st.used.map(l => `<li>${l}</li>`).join('') : '<li class="empty">Aucun tirage pour l\'instant.</li>';
+    rollBtn.textContent = n === 0 ? 'Nouvelle partie' : 'Lancer le dé';
+  } else {
+    const h = st.hist[m] || [];
+    $('hist').innerHTML = h.length ? h.map(e => `<li>${histItem(e)}</li>`).join('') : '<li class="empty">Aucun lancer pour l\'instant.</li>';
+    rollBtn.textContent = diceCount() > 1 ? 'Lancer les dés' : 'Lancer le dé';
+  }
+  rollBtn.disabled = rolling;
+  $('undo').hidden = !letters;
+  $('clear').hidden = letters;
+  $('undo').disabled = rolling || !st.used.length;
+  $('clear').disabled = rolling || !(st.hist[m] || []).length;
+  $('reset').disabled = rolling || !st.used.length;
+}
+function renderEdit() {
+  $('edit').innerHTML = st.perso.map((t, i) => `<label>Face ${i + 1}<input type="text" maxlength="18" data-i="${i}" value="${esc(t)}"></label>`).join('');
+}
+function setMode(m) {
+  if (rolling || !MODES[m]) return;
+  st.mode = m; save();
+  if (location.hash.slice(1) !== m) history.replaceState(null, '', '#' + m);
+  disarm(); renderOpts(); buildDice(); render();
+  result.textContent = m === 'lettres' ? 'Appuie sur le bouton ou touche le dé.' : 'Appuie sur le bouton ou touche les dés.';
+}
 
+// ---------- remise à zéro (lettres) ----------
 const ZERO = '↺ Remise à zéro';
 function disarm() { clearTimeout(resetArmed); resetArmed = null; $('reset').textContent = ZERO; $('reset').classList.remove('warn'); }
 function resetAll(msg) {
   if (rolling) return;
-  disarm();
-  used = []; save();
-  fillFaces(-1);
-  result.textContent = msg;
-  render();
+  disarm(); st.used = []; save(); buildDice();
+  result.textContent = msg; render();
 }
-// Deux appuis pour éviter d'effacer la partie par erreur
+
+// ---------- événements ----------
+$('tabs').addEventListener('click', e => { const t = e.target.closest('.tab'); if (t) setMode(t.dataset.m); });
+$('opts').addEventListener('click', e => {
+  const b = e.target.closest('.seg button'); if (!b || rolling) return;
+  const k = b.parentElement.dataset.k, v = b.dataset.v;
+  if (k === 'count') st.count[st.mode] = +v;
+  if (k === 'sides') st.sides = +v;
+  if (k === 'houses') st.houses = v;
+  save(); renderOpts(); buildDice(); render();
+});
+rollBtn.addEventListener('click', () => (st.mode === 'lettres' && !available().length)
+  ? resetAll('Partie terminée : nouvelle partie, les 26 lettres sont de nouveau en jeu.') : roll());
+diceBox.addEventListener('click', roll);
+document.addEventListener('keydown', e => {
+  if (e.code === 'Space' && !(e.target instanceof HTMLButtonElement) && !(e.target instanceof HTMLInputElement)) { e.preventDefault(); roll(); }
+});
+$('grid').addEventListener('click', e => {
+  const b = e.target.closest('.tile'); if (!b || rolling) return;
+  const l = b.dataset.l;
+  st.used = st.used.includes(l) ? st.used.filter(x => x !== l) : [...st.used, l];
+  save(); render();
+});
+$('undo').addEventListener('click', () => {
+  if (rolling || !st.used.length) return;
+  const l = st.used.pop(); save();
+  result.textContent = `La lettre ${l} est remise en jeu.`;
+  render();
+});
+$('clear').addEventListener('click', () => { st.hist[st.mode] = []; save(); render(); });
 $('reset').addEventListener('click', () => {
-  if (rolling || !used.length) return;
+  if (rolling || !st.used.length) return;
   if (!resetArmed) {
     $('reset').textContent = 'Appuie encore pour confirmer'; $('reset').classList.add('warn');
     resetArmed = setTimeout(disarm, 4000);
@@ -263,10 +466,15 @@ $('reset').addEventListener('click', () => {
   }
   resetAll('Remise à zéro : les 26 lettres sont de nouveau en jeu.');
 });
+$('edit').addEventListener('input', e => {
+  const i = +e.target.dataset.i; if (isNaN(i)) return;
+  st.perso[i] = e.target.value; save();
+  if (!rolling) cubes.forEach(c => setFace(c.faces[i], {kind:'txt', val: st.perso[i].trim() || '—'}));
+});
+addEventListener('hashchange', () => { const m = location.hash.slice(1); if (MODES[m] && m !== st.mode) setMode(m); });
 
-fillFaces(-1);
-if (used.length) { faces[0].textContent = used[used.length - 1]; faces[0].classList.add('win'); }
-render();
+renderEdit();
+setMode(st.mode);
 
 // Mode hors ligne (PWA)
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {

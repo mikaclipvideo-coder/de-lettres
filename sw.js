@@ -1,5 +1,5 @@
 // Garde la page en cache pour qu'elle marche sans internet.
-const CACHE = 'de-lettres-v1';
+const CACHE = 'des-v2';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
