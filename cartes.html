@@ -167,6 +167,16 @@ h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.1;margin:0;text-wra
 .steps span{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 16px Fredoka;background:var(--line);color:var(--muted)}
 .steps span.on{background:var(--accent);color:#2a1d00}
 .local{border-color:#2fa84f !important}
+/* sur le téléphone, les choix s'ouvrent en bas, petits, pour garder la main visible */
+#modal{place-items:end center;background:rgba(5,8,30,.3);padding:0 8px max(8px,env(safe-area-inset-bottom))}
+#modal .box{padding:12px;gap:10px;width:min(560px,100%);box-shadow:0 -10px 30px rgba(0,0,0,.45)}
+#modal h3{font-size:17px}
+#modal .fams{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#modal .fams button{min-height:62px;flex-direction:column;gap:3px;font-size:15px;border-radius:14px}
+#modal .fams button svg{width:22px;height:22px}
+#modal .targets{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+#modal .targets button{min-height:46px;font-size:16px}
+#modal .btn{min-height:44px;font-size:16px}
 .toast{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);background:#e2384d;color:#fff;font-weight:800;padding:12px 18px;border-radius:14px;z-index:60;max-width:92vw;text-align:center}
 @media(max-width:760px){.lobby{grid-template-columns:minmax(0,1fr)}.roles{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.dice.roll{animation:none}.hand .card{transition:none}}
