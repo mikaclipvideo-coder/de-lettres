@@ -34,7 +34,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system
 button,input{font:inherit}
 button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 h1,h2{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;text-wrap:balance}
-.stage{padding-top:max(20px,env(safe-area-inset-top)) !important;background:radial-gradient(120% 90% at 50% 30%,var(--field) 0%,var(--field2) 100%);color:#fff;text-align:center}
+.stage{position:relative;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:max(20px,env(safe-area-inset-top)) !important;padding-bottom:max(20px,env(safe-area-inset-bottom)) !important;background:radial-gradient(120% 90% at 50% 30%,var(--field) 0%,var(--field2) 100%);color:#fff;text-align:center}
 .picker{position:relative;display:flex;justify-content:center;margin:0 auto 12px;z-index:20}
 .menuBtn{display:flex;align-items:center;gap:14px;min-height:56px;padding:6px 22px 6px 16px;border-radius:18px;border:2px solid rgba(255,255,255,.4);background:rgba(0,0,40,.22);color:#fff;cursor:pointer;text-align:left}
 .menuBtn:hover{background:rgba(0,0,40,.32)}
@@ -62,7 +62,9 @@ h1,h2{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;text-wrap:balance}
 
 .dice{display:flex;justify-content:center;align-items:flex-end;gap:clamp(14px,4vw,40px);margin-top:6px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .scene{width:var(--s);height:calc(var(--s) * 1.55);perspective:900px;position:relative;--h:calc(var(--s) / 2)}
-.n1 .scene{--s:clamp(150px,34vw,210px)}.n2 .scene{--s:clamp(112px,27vw,170px)}.n3 .scene{--s:clamp(86px,22vw,140px)}
+/* la taille des dés suit l'écran (largeur et hauteur) */
+.n1 .scene{--s:clamp(150px,min(46vw,36svh),420px)}.n2 .scene{--s:clamp(112px,min(32vw,30svh),340px)}.n3 .scene{--s:clamp(86px,min(20vw,26svh),250px)}
+.n2 .scene,.n3 .scene{margin-inline:calc(var(--s) * .08)}
 .hop{position:absolute;left:0;right:0;bottom:calc(var(--s) * .3);height:var(--s);transform-style:preserve-3d}
 .tilt{width:100%;height:100%;transform-style:preserve-3d;transform:rotateX(-16deg) rotateY(20deg)}
 .cube{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform var(--d,2.4s) cubic-bezier(.17,.84,.29,1)}
@@ -111,7 +113,9 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .result b{font:700 32px/1 Fredoka,sans-serif;color:var(--accent);vertical-align:-4px;margin:0 4px}
 .result .tag{display:inline-block;margin-left:8px;padding:5px 12px;border-radius:999px;background:#d8342b;color:#fff;font:600 16px/1.2 Fredoka,sans-serif;vertical-align:4px}
 .result .dot{width:20px;height:20px;vertical-align:-4px}
-.more{color:#dfe5ff;font-size:14px;text-decoration:none;display:none;padding:10px}
+.more{color:#dfe5ff;font-size:14px;text-decoration:none;display:inline-block;padding:10px}
+.fs{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));width:48px;height:48px;border-radius:14px;border:2px solid rgba(255,255,255,.4);background:rgba(0,0,40,.22);color:#fff;display:grid;place-items:center;cursor:pointer;z-index:5}
+.fs:hover{background:rgba(0,0,40,.35)}.fs svg{width:22px;height:22px}
 
 .wrap{max-width:1000px;margin:0 auto}
 .head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 20px;margin-bottom:14px}
@@ -135,7 +139,7 @@ h2{font-size:26px;margin:0;font-weight:600}
 .btn:hover{border-color:var(--field)}.btn:disabled{opacity:.45;cursor:not-allowed}
 .rules{margin:6px 0 0;padding-left:20px}.rules li{margin:2px 0}.rules b{color:var(--ink)}
 /* ---- cartes Chance / Communauté ---- */
-.deck{--cw:clamp(240px,74vw,330px);--ch:calc(var(--cw) * .62);position:relative;width:var(--cw);height:calc(var(--ch) + 24px);margin:12px auto 8px;perspective:1200px}
+.deck{--cw:clamp(240px,min(74vw,68svh),560px);--ch:calc(var(--cw) * .62);position:relative;width:var(--cw);height:calc(var(--ch) + 24px);margin:12px auto 8px;perspective:1200px}
 .deck-chance{--deckc:#f08a24}.deck-communaute{--deckc:#1fa2b8}
 .cb,.cface{position:absolute;left:0;top:12px;width:var(--cw);height:var(--ch);border-radius:16px}
 .cb,.cback{background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.35),transparent 60%),var(--deckc);border:4px solid #fff;display:grid;place-items:center;color:#fff;
@@ -152,13 +156,13 @@ h2{font-size:26px;margin:0;font-weight:600}
 .flip.show.open{transform:rotateY(180deg) scale(1.03)}
 .flip .cface{top:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .cfront{transform:rotateY(180deg);background:#fff;color:#14204a;display:flex;flex-direction:column;overflow:hidden;border:4px solid #fff;box-shadow:0 10px 26px rgba(0,0,30,.4)}
-.cfront .band{background:var(--deckc);color:#fff;font:700 17px/1 Fredoka,sans-serif;padding:9px 14px;text-align:left;border-radius:10px 10px 0 0}
-.cfront .txt{flex:1;display:grid;place-items:center;padding:8px 16px;font:600 clamp(16px,4.4vw,20px)/1.25 Fredoka,sans-serif;text-align:center;text-wrap:balance}
+.cfront .band{background:var(--deckc);color:#fff;font:700 max(17px,calc(var(--cw) * .052))/1 Fredoka,sans-serif;padding:9px 14px;text-align:left;border-radius:10px 10px 0 0}
+.cfront .txt{flex:1;display:grid;place-items:center;padding:8px 16px;font:600 max(16px,calc(var(--cw) * .06))/1.25 Fredoka,sans-serif;text-align:center;text-wrap:balance}
 .cfront .act{font:700 13px/1.2 Nunito,sans-serif;color:#d8342b;padding:0 12px 10px}
-.prop{position:absolute;left:50%;top:0;transform:translateX(-50%);width:min(240px,66vw);height:calc(var(--ch) + 20px);background:#fff;border-radius:12px;color:#14204a;
+.prop{position:absolute;left:50%;top:0;transform:translateX(-50%);width:min(calc(var(--cw) * .75),66vw);height:calc(var(--ch) + 20px);background:#fff;border-radius:12px;color:#14204a;
   display:flex;flex-direction:column;box-shadow:0 10px 26px rgba(0,0,30,.4);overflow:hidden;border:3px solid #fff}
 .prop .pband{background:var(--pc);color:#fff;padding:10px 8px;font:700 13px/1.2 Nunito,sans-serif;text-shadow:0 1px 2px rgba(0,0,0,.35)}
-.prop .pname{flex:1;display:grid;place-items:center;font:700 clamp(19px,5.4vw,24px)/1.15 Fredoka,sans-serif;padding:6px 12px;text-wrap:balance}
+.prop .pname{flex:1;display:grid;place-items:center;font:700 max(19px,calc(var(--cw) * .072))/1.15 Fredoka,sans-serif;padding:6px 12px;text-wrap:balance}
 .prop .pstat{padding:0 8px 12px;font:800 16px/1.2 Nunito,sans-serif;min-height:31px}
 .pstat.free{color:#1d8a3e}.pstat.taken{color:#d8342b}
 .spinning .pname{opacity:.75}
@@ -184,8 +188,16 @@ h2{font-size:26px;margin:0;font-weight:600}
 [hidden]{display:none !important}
 
 @media(max-width:700px){.grid{grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.edit{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* tablettes et grands écrans : tout grandit avec l'écran */
+@media(min-width:700px) and (min-height:600px){
+  .roll{font-size:clamp(22px,2.6vw,30px);min-height:clamp(60px,8svh,84px);padding:0 clamp(44px,5vw,80px)}
+  .result{font-size:clamp(19px,2vw,24px)}.result b{font-size:clamp(32px,3.6vw,46px)}
+  .menuBtn{min-height:64px;padding-inline:20px 28px}.stage h1{font-size:clamp(26px,3vw,34px)}
+  .opts{font-size:17px}.seg button{min-height:46px;min-width:54px;font-size:17px}
+  .zero{font-size:18px;min-height:54px}.more{font-size:16px}
+  .btn2{min-height:64px;font-size:22px;padding:0 34px}
+}
 @media(max-width:600px){
-  .stage{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:max(20px,env(safe-area-inset-bottom))}
   .picker{margin-bottom:8px}.menuBtn{min-height:52px}
   .seg button{min-height:36px}.opts{gap:6px 14px}
   .n1 .scene{--s:min(50vw,27svh)}.n2 .scene{--s:min(36vw,22svh)}.n3 .scene{--s:min(23vw,18svh)}
@@ -201,6 +213,7 @@ h2{font-size:26px;margin:0;font-weight:600}
 </head>
 <body>
 <section class="band stage">
+  <button class="fs" id="fsBtn" type="button" aria-label="Plein écran" title="Plein écran" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   <div class="picker">
     <button class="menuBtn" id="menuBtn" type="button" aria-expanded="false" aria-controls="tabs">
       <span class="burger" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -800,6 +813,22 @@ function resetAll(msg) {
 }
 
 // ---------- événements ----------
+// ---------- plein écran (tablettes, Android, ordinateur) ----------
+{
+  const root = document.documentElement;
+  const req = root.requestFullscreen || root.webkitRequestFullscreen;
+  const standalone = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone;
+  if (req && !standalone) {
+    $('fsBtn').hidden = false;
+    $('fsBtn').addEventListener('click', () => {
+      try {
+        if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+        else { const r = req.call(root); if (r && r.catch) r.catch(() => {}); }
+      } catch (e) {}
+    });
+  }
+}
+
 // ---------- menu « Choix du jeu » ----------
 function openMenu(open) {
   $('tabs').hidden = !open;
