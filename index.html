@@ -258,7 +258,8 @@ h2{font-size:26px;margin:0;font-weight:600}
   .btn2{min-height:64px;font-size:22px;padding:0 34px}
 }
 @media(max-width:600px){
-  .picker{margin-bottom:8px}.menuBtn{min-height:52px}
+  .picker{margin-bottom:8px;width:100%;padding:0 54px}.menuBtn{min-height:52px;padding:6px 14px 6px 12px;gap:10px}.stage h1{font-size:21px}
+  .fs{width:44px;height:44px}
   .seg button{min-height:36px}.opts{gap:6px 14px}
   .n1 .scene{--s:min(50vw,27svh)}.n2 .scene{--s:min(36vw,22svh)}.n3 .scene{--s:min(23vw,18svh)}
   .roll{width:min(100%,340px);font-size:21px}
@@ -283,9 +284,8 @@ h2{font-size:26px;margin:0;font-weight:600}
       <button class="tab" role="menuitemradio" data-m="lettres" type="button" style="--ic:#2448d8"><span class="ic">A</span><b>Dé à lettres</b><span>De A à Z, chaque lettre ne sort qu'une fois</span></button>
       <button class="tab" role="menuitemradio" data-m="chiffres" type="button" style="--ic:#162055"><span class="ic">6</span><b>Dés à chiffres</b><span>1 à 3 dés, de 6 à 20 faces</span></button>
       <button class="tab" role="menuitemradio" data-m="couleurs" type="button" style="--ic:#e23b2e"><span class="ic">●</span><b>Dés de couleurs</b><span>Rouge, bleu, jaune, vert, orange, violet</span></button>
-      <button class="tab" role="menuitemradio" data-m="maisons" type="button" style="--ic:#2e9e4f"><span class="ic">⌂</span><b>Dé des maisons</b><span>1 à 4 maisons ou un hôtel</span></button>
       <button class="tab" role="menuitemradio" data-m="perso" type="button" style="--ic:#8b4fd6"><span class="ic">✎</span><b>Dé personnalisé</b><span>Tes propres faces, avec un 2e dé qui s'adapte</span></button>
-      <button class="tab" role="menuitemradio" data-m="monopoly" type="button" style="--ic:#f08a24"><span class="ic">?</span><b>Cartes Monopoly</b><span>Pioches Chance et Communauté, terrains gagnés</span></button>
+      <button class="tab" role="menuitemradio" data-m="monopoly" type="button" style="--ic:#f08a24"><span class="ic">?</span><b>Monopoly</b><span>Cartes Chance et Communauté, dé des maisons</span></button>
       <button class="tab" role="menuitemradio" data-m="zero" type="button" style="--ic:#d8342b"><span class="ic">0</span><b>Zéro point</b><span>Jeu de cartes de 2 à 6 joueurs : le premier à 0 gagne</span></button>
       <p class="note">D'autres jeux viendront s'ajouter ici.</p>
     </div>
@@ -400,9 +400,9 @@ const MODES = {
   lettres:{title:'Dé à lettres', hist:'Tirages'},
   chiffres:{title:'Dés à chiffres', hist:'Derniers lancers'},
   couleurs:{title:'Dés de couleurs', hist:'Derniers lancers'},
-  maisons:{title:'Dé des maisons', hist:'Derniers lancers'},
+  maisons:{title:'Monopoly · maisons', hist:'Derniers lancers'},
   perso:{title:'Dé personnalisé', hist:'Derniers lancers'},
-  monopoly:{title:'Cartes Monopoly', hist:'Cartes tirées'},
+  monopoly:{title:'Monopoly · cartes', hist:'Cartes tirées'},
   zero:{title:'Zéro point', hist:'Cartes tirées'}};
 
 const $ = id => document.getElementById(id);
@@ -616,15 +616,18 @@ function showResult(vals) {
 function seg(name, items, cur) {
   return `<div class="seg" data-k="${name}">${items.map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${String(v) === String(cur)}">${l}</button>`).join('')}</div>`;
 }
+// Monopoly : choix entre les deux pioches et le dé des maisons
+const monoSeg = () => `<div class="opt">${seg('deck', [...Object.entries(DECKS).map(([k, d]) => [k, d.n]), ['maisons', 'Maisons']], st.mode === 'maisons' ? 'maisons' : st.mono.deck)}</div>`;
 function renderOpts() {
   const m = st.mode;
   let h = '';
   if (m === 'lettres') h = '<div class="opt">Chaque lettre ne sort qu\'une fois, jusqu\'à la remise à zéro.</div>';
   else if (m === 'zero') h = '';
-  else if (m === 'monopoly') h = `<div class="opt">Pioche ${seg('deck', Object.entries(DECKS).map(([k, d]) => [k, d.n]), st.mono.deck)}</div>`;
+  else if (m === 'monopoly') h = monoSeg();
   else h += `<div class="opt">Dés ${seg('count', (m === 'maisons' || m === 'perso' ? [1,2] : [1,2,3]).map(n => [n, n]), st.count[m])}</div>`;
   if (m === 'chiffres') h += `<div class="opt">Faces ${seg('sides', [6,8,10,12,20].map(n => [n, n]), st.sides)}</div>`;
   if (m === 'perso' && st.count.perso === 2) h += `<div class="opt">Joueurs ${seg('players', [2,3,4,5,6].map(n => [n, n]), st.players)}</div>`;
+  if (m === 'maisons') h = monoSeg() + h;
   if (m === 'maisons') h += `<div class="opt">Faces ${seg('houses', Object.entries(HOUSE_SETS).map(([k, o]) => [k, o.label]), st.houses)}</div>`;
   $('opts').innerHTML = h;
   $('opts').hidden = !h;
@@ -642,7 +645,7 @@ function histItem(e) {
 }
 function render() {
   const m = st.mode, letters = m === 'lettres', n = available().length;
-  document.querySelectorAll('.tab').forEach(t => { t.setAttribute('aria-checked', String(t.dataset.m === m)); t.disabled = rolling; });
+  document.querySelectorAll('.tab').forEach(t => { t.setAttribute('aria-checked', String(t.dataset.m === m || (t.dataset.m === 'monopoly' && m === 'maisons'))); t.disabled = rolling; });
   $('gameTitle').textContent = MODES[m].title;
   document.querySelectorAll('#opts button').forEach(b => b.disabled = rolling);
   $('lettersBox').hidden = !letters;
@@ -1153,7 +1156,11 @@ $('opts').addEventListener('click', e => {
   if (k === 'sides') st.sides = +v;
   if (k === 'houses') st.houses = v;
   if (k === 'players') st.players = +v;
-  if (k === 'deck') { st.mono.deck = v; $('flip').className = 'flip'; }
+  if (k === 'deck') {
+    if (v === 'maisons') return setMode('maisons');
+    st.mono.deck = v; $('flip').className = 'flip';
+    if (st.mode !== 'monopoly') return setMode('monopoly');
+  }
   save(); renderOpts(); buildDice(); render();
 });
 rollBtn.addEventListener('click', () => (st.mode === 'lettres' && !available().length)
