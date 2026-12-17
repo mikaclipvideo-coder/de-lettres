@@ -34,8 +34,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system
 button,input{font:inherit}
 button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 h1,h2{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;text-wrap:balance}
-.stage{position:relative;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:max(20px,env(safe-area-inset-top)) !important;padding-bottom:max(20px,env(safe-area-inset-bottom)) !important;background:radial-gradient(120% 90% at 50% 30%,var(--field) 0%,var(--field2) 100%);color:#fff;text-align:center}
-.picker{position:relative;display:flex;justify-content:center;margin:0 auto 12px;z-index:20}
+.stage{position:relative;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:max(20px,env(safe-area-inset-top)) !important;padding-bottom:max(20px,env(safe-area-inset-bottom)) !important;background:radial-gradient(120% 90% at 50% 30%,var(--field) 0%,var(--field2) 100%);color:#fff;text-align:center}
+.picker{position:relative;display:flex;justify-content:center;margin:auto auto 12px;z-index:20}
 .menuBtn{display:flex;align-items:center;gap:14px;min-height:56px;padding:6px 22px 6px 16px;border-radius:18px;border:2px solid rgba(255,255,255,.4);background:rgba(0,0,40,.22);color:#fff;cursor:pointer;text-align:left}
 .menuBtn:hover{background:rgba(0,0,40,.32)}
 .menuBtn[aria-expanded=true]{background:#fff;color:#1735b0;border-color:#fff}
@@ -113,7 +113,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .result b{font:700 32px/1 Fredoka,sans-serif;color:var(--accent);vertical-align:-4px;margin:0 4px}
 .result .tag{display:inline-block;margin-left:8px;padding:5px 12px;border-radius:999px;background:#d8342b;color:#fff;font:600 16px/1.2 Fredoka,sans-serif;vertical-align:4px}
 .result .dot{width:20px;height:20px;vertical-align:-4px}
-.more{color:#dfe5ff;font-size:14px;text-decoration:none;display:inline-block;padding:10px}
+.more{color:#dfe5ff;font-size:14px;text-decoration:none;display:inline-block;padding:10px;margin-bottom:auto}
 .fs{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));width:48px;height:48px;border-radius:14px;border:2px solid rgba(255,255,255,.4);background:rgba(0,0,40,.22);color:#fff;display:grid;place-items:center;cursor:pointer;z-index:5}
 .fs:hover{background:rgba(0,0,40,.35)}.fs svg{width:22px;height:22px}
 
@@ -182,6 +182,65 @@ h2{font-size:26px;margin:0;font-weight:600}
 .hist li.long{font:600 14px/1.3 Nunito,sans-serif;max-width:100%}
 .btn.warn{border-color:#d8342b;color:#d8342b}
 @media(max-width:700px){.plist{grid-template-columns:minmax(0,1fr)}}
+/* ---- jeu « Zéro point » ---- */
+.zero-wrap{width:min(100%,1100px);}
+#zTable{width:100%}
+.zero-wrap{display:grid;justify-items:center;gap:12px}
+.zsetup{width:min(100%,520px);background:rgba(0,0,40,.22);border:2px solid rgba(255,255,255,.25);border-radius:20px;padding:18px;display:grid;gap:14px;text-align:left}
+.zsetup h2{margin:0;font-size:24px;text-align:center}
+.zsetup .row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;color:#dfe5ff;font-weight:600}
+.znames{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.znames input{font-size:16px;min-height:46px;padding:0 12px;border-radius:12px;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.95);color:#14204a}
+.znames input:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.zsetup .roll{justify-self:center}
+.table{width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr);grid-template-areas:"tl tc tr" "l c r" "bl bc br";gap:10px;align-items:center}
+.seat{background:rgba(0,0,40,.28);border:3px solid rgba(255,255,255,.22);border-radius:18px;padding:10px 8px;display:grid;justify-items:center;gap:2px;position:relative;min-height:104px;transition:border-color .2s,background .2s}
+.seat .nm{font:600 clamp(15px,2vw,20px)/1.15 Fredoka,sans-serif;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seat .sc{font:700 clamp(30px,5vw,54px)/1 Fredoka,sans-serif}
+.seat .sc small{font:600 13px Nunito,sans-serif;opacity:.75;margin-left:3px}
+.seat .lc{font:600 13px/1.2 Nunito,sans-serif;color:#dfe5ff;min-height:16px}
+.seat.turn{border-color:var(--accent);background:rgba(255,210,63,.16)}
+.seat.turn::before{content:"À toi !";position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--accent);color:var(--accentInk);font:700 12px/1 Nunito,sans-serif;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.seat.win{border-color:#2fa84f;background:rgba(47,168,79,.35)}
+.seat .pop{position:absolute;right:8px;top:6px;font:700 20px/1 Fredoka,sans-serif;animation:pop 1.2s ease-out forwards}
+.seat .pop.up{color:#ffb3ab}.seat .pop.down{color:#9ff0b4}
+@keyframes pop{0%{opacity:0;transform:translateY(8px) scale(.8)}20%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-22px)}}
+.seat.moved{animation:moved .7s ease}
+@keyframes moved{0%{transform:scale(.85) rotate(-6deg);opacity:.3}100%{transform:none;opacity:1}}
+.center{grid-area:c;display:grid;justify-items:center;gap:8px}
+.zpile{display:flex;align-items:center;gap:10px;justify-content:center}
+.pcard{--pw:clamp(78px,min(14vw,15svh),150px);width:var(--pw);aspect-ratio:5/7;border-radius:12px;position:relative;flex:none}
+.pcard.back{background:repeating-linear-gradient(45deg,#d8342b 0 6px,#b5221a 6px 12px);border:4px solid #fff;box-shadow:3px 3px 0 #fff,6px 6px 0 rgba(255,255,255,.6),0 10px 20px rgba(0,0,30,.4);cursor:pointer}
+.pcard.back span{position:absolute;inset:auto 0 -26px 0;text-align:center;font:600 12px Nunito,sans-serif;color:#dfe5ff}
+.pcard.face{background:#fff;color:#14204a;box-shadow:0 10px 22px rgba(0,0,30,.4);display:grid;place-items:center;overflow:hidden}
+.pcard.face.red{color:#d8342b}
+.pcard.face .r{position:absolute;left:8%;top:5%;font:700 calc(var(--pw) * .2)/1 Fredoka,sans-serif;text-align:center}
+.pcard.face .r small{display:block;font-size:.8em}
+.pcard.face .big{font:700 calc(var(--pw) * .46)/1 Fredoka,sans-serif}
+.pcard.face .pts{position:absolute;bottom:5%;right:8%;font:800 calc(var(--pw) * .15)/1 Nunito,sans-serif;padding:3px 6px;border-radius:999px;background:#eef1fb;color:#14204a}
+.pcard.face .pts.neg{background:#2fa84f;color:#fff}.pcard.face .pts.pos{background:#ffe1dd;color:#b5221a}
+.pcard.sp{background:linear-gradient(160deg,#8b4fd6,#5a2bab);color:#fff;padding:8%;text-align:center}
+.pcard.sp b{font:700 calc(var(--pw) * .14)/1.1 Fredoka,sans-serif}
+.pcard.sp i{font-style:normal;display:block;font:700 calc(var(--pw) * .32)/1 Fredoka,sans-serif;margin-bottom:4px}
+.pcard.empty{border:3px dashed rgba(255,255,255,.35)}
+.flipin{animation:flipin .45s cubic-bezier(.2,.8,.3,1)}
+@keyframes flipin{0%{transform:translateX(-60%) rotateY(90deg) scale(.8)}100%{transform:none}}
+.zinfo{min-height:2.6em;font-size:16px;color:#e7ebff;text-align:center;max-width:36ch}
+.zinfo b{color:var(--accent)}
+.zbar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.zwin{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(5,10,40,.7);padding:20px}
+.zwin .box{background:var(--card);color:var(--ink);border-radius:24px;padding:26px 22px;width:min(440px,100%);text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.zwin h2{font-size:clamp(28px,5vw,40px);margin:4px 0 6px;color:light-dark(#1735b0,#ffd23f)}
+.zwin ol{text-align:left;margin:12px auto 18px;padding-left:24px;max-width:280px;font-weight:600}
+.zwin .zbar .btn2{color:var(--ink);border-color:var(--line)}
+.zwin .zbar .btn2.ok{color:#fff;border-color:#2fa84f}
+.crown{width:64px;height:auto}
+@media(min-width:700px) and (min-height:600px){
+  .tl,.tc,.tr{transform:rotate(180deg)}  /* sur une tablette posée à plat, les joueurs d'en face lisent à l'endroit */
+  .tl.turn::before,.tc.turn::before,.tr.turn::before{top:auto;bottom:-12px;transform:translateX(-50%) rotate(180deg)}
+  .seat{min-height:130px}
+}
+@media(max-width:600px){.znames{grid-template-columns:minmax(0,1fr)}.seat{min-height:92px;padding:8px 4px}.zinfo{font-size:15px}}
 .edit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:6px}
 .edit label{display:grid;gap:4px;font-size:14px;color:var(--muted);font-weight:600}
 .edit input{font-size:16px;min-height:44px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
@@ -226,6 +285,7 @@ h2{font-size:26px;margin:0;font-weight:600}
       <button class="tab" role="menuitemradio" data-m="maisons" type="button" style="--ic:#2e9e4f"><span class="ic">⌂</span><b>Dé des maisons</b><span>1 à 4 maisons ou un hôtel</span></button>
       <button class="tab" role="menuitemradio" data-m="perso" type="button" style="--ic:#8b4fd6"><span class="ic">✎</span><b>Dé personnalisé</b><span>Tes propres faces, avec un 2e dé qui s'adapte</span></button>
       <button class="tab" role="menuitemradio" data-m="monopoly" type="button" style="--ic:#f08a24"><span class="ic">?</span><b>Cartes Monopoly</b><span>Pioches Chance et Communauté, terrains gagnés</span></button>
+      <button class="tab" role="menuitemradio" data-m="zero" type="button" style="--ic:#d8342b"><span class="ic">0</span><b>Zéro point</b><span>Jeu de cartes de 2 à 6 joueurs : le premier à 0 gagne</span></button>
       <p class="note">D'autres jeux viendront s'ajouter ici.</p>
     </div>
   </div>
@@ -236,6 +296,23 @@ h2{font-size:26px;margin:0;font-weight:600}
     <div class="flip" id="flip"><div class="cface cback" id="fback" aria-hidden="true"></div><div class="cface cfront" id="ffront"></div></div>
     <div class="prop" id="prop" hidden><div class="pband" id="pband"></div><div class="pname" id="pname"></div><div class="pstat" id="pstat"></div></div>
   </div>
+  <div class="zero-wrap" id="zero" hidden>
+    <div class="zsetup" id="zSetup">
+      <h2>Nouvelle partie</h2>
+      <div class="row">Joueurs <span id="zN"></span></div>
+      <div class="row">Points de départ <span id="zStart"></span></div>
+      <div class="znames" id="zNames"></div>
+      <button class="roll" id="zGo" type="button">Commencer la partie</button>
+    </div>
+    <div id="zTable" hidden>
+      <div class="table" id="zSeats"></div>
+    </div>
+  </div>
+  <div class="zwin" id="zWin" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="zWinT">
+    <svg class="crown" viewBox="0 0 64 44"><path d="M4 14l14 12L32 4l14 22 14-12-6 28H10z" fill="#ffd23f" stroke="#c99a00" stroke-width="2.5" stroke-linejoin="round"/></svg>
+    <h2 id="zWinT"></h2><p id="zWinWhy" class="hint" style="margin:0"></p><ol id="zRank"></ol>
+    <div class="zbar"><button class="btn2 ok" id="zAgain" type="button">Rejouer</button><button class="btn2" id="zNew" type="button">Changer les joueurs</button></div>
+  </div></div>
   <div class="pickbtns" id="pickBtns" hidden>
     <button class="btn2" id="reroll" type="button">Relancer</button>
     <button class="btn2 ok" id="validate" type="button">Valider</button>
@@ -253,6 +330,19 @@ h2{font-size:26px;margin:0;font-weight:600}
       <div class="head"><h2>Les lettres</h2><span class="count" id="count"></span></div>
       <div class="grid" id="grid"></div>
       <p class="hint">Une lettre sortie est barrée et ne peut plus revenir avant la remise à zéro. Touche une lettre pour la barrer ou la remettre en jeu à la main.</p>
+    </div>
+    <div id="zeroBox">
+      <div class="head"><h2>Les règles</h2><span class="count" id="zLeft"></span></div>
+      <ul class="hint rules">
+        <li>Chacun part du même score. Le premier qui <b>tombe à 0</b> gagne. Si la pioche est vide avant, le plus petit score gagne.</li>
+        <li><b>As à 10</b> : le score monte de la valeur de la carte (As = +1, 7 = +7…).</li>
+        <li><b>Valet −5</b>, <b>Dame −7</b>, <b>Roi −10</b> : le score descend.</li>
+        <li>Les 52 cartes ne reviennent jamais. Les cartes spéciales repartent dans la pioche :</li>
+        <li><b>Changement de place</b> : tous les joueurs tournent d'une place dans le sens des aiguilles d'une montre et prennent le score de cette place.</li>
+        <li><b>Échange</b> : tu échanges ton score avec un joueur tiré au sort. <b>Coup de pouce</b> : −3 pour toi. <b>Coup bas</b> : +5 pour l'adversaire le plus proche de 0.</li>
+        <li><b>Rejoue</b> : tu pioches encore. <b>Sens inverse</b> : le tour change de sens. <b>Saute</b> : le joueur suivant passe son tour.</li>
+      </ul>
+      <div class="tools"><button class="btn" id="zStop" type="button">Arrêter la partie</button></div>
     </div>
     <div id="monoBox">
       <div class="head"><h2>Terrains et gares</h2><span class="count" id="propCount"></span></div>
@@ -309,7 +399,8 @@ const MODES = {
   couleurs:{title:'Dés de couleurs', hist:'Derniers lancers'},
   maisons:{title:'Dé des maisons', hist:'Derniers lancers'},
   perso:{title:'Dé personnalisé', hist:'Derniers lancers'},
-  monopoly:{title:'Cartes Monopoly', hist:'Cartes tirées'}};
+  monopoly:{title:'Cartes Monopoly', hist:'Cartes tirées'},
+  zero:{title:'Zéro point', hist:'Cartes tirées'}};
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -417,6 +508,7 @@ function dieFaces(k = 0) {
 }
 
 function buildDice() {
+  if (st.mode === 'zero') { diceBox.innerHTML = ''; cubes = []; return; }
   if (st.mode === 'monopoly') { diceBox.innerHTML = ''; cubes = []; return; }
   const n = diceCount();
   diceBox.className = 'dice n' + n;
@@ -452,6 +544,7 @@ function spin(c, face, dur) {
 
 function roll() {
   if (st.mode === 'monopoly') return drawCard();
+  if (st.mode === 'zero') return zDraw();
   if (rolling) return;
   if (st.mode === 'lettres' && !available().length) return;
   rolling = true; disarm();
@@ -524,12 +617,14 @@ function renderOpts() {
   const m = st.mode;
   let h = '';
   if (m === 'lettres') h = '<div class="opt">Chaque lettre ne sort qu\'une fois, jusqu\'à la remise à zéro.</div>';
+  else if (m === 'zero') h = '';
   else if (m === 'monopoly') h = `<div class="opt">Pioche ${seg('deck', Object.entries(DECKS).map(([k, d]) => [k, d.n]), st.mono.deck)}</div>`;
   else h += `<div class="opt">Dés ${seg('count', (m === 'maisons' || m === 'perso' ? [1,2] : [1,2,3]).map(n => [n, n]), st.count[m])}</div>`;
   if (m === 'chiffres') h += `<div class="opt">Faces ${seg('sides', [6,8,10,12,20].map(n => [n, n]), st.sides)}</div>`;
   if (m === 'perso' && st.count.perso === 2) h += `<div class="opt">Joueurs ${seg('players', [2,3,4,5,6].map(n => [n, n]), st.players)}</div>`;
   if (m === 'maisons') h += `<div class="opt">Faces ${seg('houses', Object.entries(HOUSE_SETS).map(([k, o]) => [k, o.label]), st.houses)}</div>`;
   $('opts').innerHTML = h;
+  $('opts').hidden = !h;
 }
 function histItem(e) {
   switch (st.mode) {
@@ -537,6 +632,7 @@ function histItem(e) {
     case 'couleurs': return e.v.map(i => `<span class="dot" style="background:${COLORS[i].c}" title="${COLORS[i].n}"></span>`).join('');
     case 'maisons': return e.v.map(homeName).join(' + ');
     case 'perso': return persoText(e.v, false);
+    case 'zero': return `${esc(e.v[0])} : ${esc(e.v[1])}${e.v[2] ? ` (${esc(e.v[2])})` : ''}`;
     case 'monopoly': return e.v[0] === 'gain' ? `<b>Gagné :</b> ${esc(e.v[1])}` : `<span class="dot" style="background:${DECKS[e.v[0]].c}"></span> ${esc(e.v[1])}`;
     default: return e.v.map(esc).join(' · ');
   }
@@ -564,7 +660,7 @@ function render() {
     rollBtn.textContent = n === 0 ? 'Nouvelle partie' : 'Lancer le dé';
   } else {
     const h = st.hist[m] || [];
-    $('hist').innerHTML = h.length ? h.map(e => `<li${m === 'monopoly' ? ' class="long"' : ''}>${histItem(e)}</li>`).join('') : `<li class="empty">${m === 'monopoly' ? 'Aucune carte tirée pour l\'instant.' : 'Aucun lancer pour l\'instant.'}</li>`;
+    $('hist').innerHTML = h.length ? h.map(e => `<li${m === 'monopoly' || m === 'zero' ? ' class="long"' : ''}>${histItem(e)}</li>`).join('') : `<li class="empty">${m === 'monopoly' || m === 'zero' ? 'Aucune carte tirée pour l\'instant.' : 'Aucun lancer pour l\'instant.'}</li>`;
     rollBtn.textContent = diceCount() > 1 ? 'Lancer les dés' : 'Lancer le dé';
   }
   rollBtn.disabled = rolling;
@@ -574,6 +670,7 @@ function render() {
   $('clear').disabled = rolling || !(st.hist[m] || []).length;
   $('reset').disabled = rolling || !st.used.length;
   renderMono();
+  renderZero();
 }
 function renderEdit() {
   $('edit').innerHTML = st.perso.map((t, i) => `<label>Face ${i + 1}<input type="text" maxlength="18" data-i="${i}" value="${esc(t)}"></label>`).join('');
@@ -583,7 +680,7 @@ function setMode(m) {
   st.mode = m; save();
   if (location.hash.slice(1) !== m) history.replaceState(null, '', '#' + m);
   disarm(); renderOpts(); buildDice(); render();
-  result.textContent = m === 'lettres' ? 'Appuie sur le bouton ou touche le dé.' : m === 'monopoly' ? 'Choisis la pioche, puis tire une carte.' : 'Appuie sur le bouton ou touche les dés.';
+  result.textContent = m === 'lettres' ? 'Appuie sur le bouton ou touche le dé.' : m === 'monopoly' ? 'Choisis la pioche, puis tire une carte.' : m === 'zero' ? ''  : 'Appuie sur le bouton ou touche les dés.';
 }
 
 // ---------- Monopoly : pioches Chance / Communauté (cartes inventées) ----------
@@ -765,7 +862,7 @@ function renderMono() {
   const mono = st.mode === 'monopoly';
   diceBox.hidden = mono;
   deckEl.hidden = !mono;
-  if (!mono) { $('pickBtns').hidden = true; $('findBtn').hidden = true; rollBtn.hidden = false; return; }
+  if (!mono) { $('pickBtns').hidden = true; $('findBtn').hidden = true; rollBtn.hidden = st.mode === 'zero'; return; }
   if (!$('pile').innerHTML || !deckEl.classList.contains('deck-' + st.mono.deck)) renderPile();
   $('pile').hidden = !!pk; flip.hidden = !!pk; $('prop').hidden = !pk;
   $('pickBtns').hidden = !pk;
@@ -813,6 +910,174 @@ function resetAll(msg) {
 }
 
 // ---------- événements ----------
+
+// ---------- jeu « Zéro point » ----------
+const SUITS = [{s:'♠', red:0}, {s:'♥', red:1}, {s:'♦', red:1}, {s:'♣', red:0}];
+const RANKS = ['As','2','3','4','5','6','7','8','9','10','Valet','Dame','Roi'];
+const RSHORT = ['A','2','3','4','5','6','7','8','9','10','V','D','R'];
+const FACE_PTS = {11:-5, 12:-7, 13:-10};
+const SPECIALS = {
+  place:  {n:'Changement de place', i:'↻', d:'Tout le monde tourne d\'une place dans le sens des aiguilles d\'une montre.'},
+  swap:   {n:'Échange', i:'⇄', d:'Tu échanges ton score avec un joueur tiré au sort.'},
+  pouce:  {n:'Coup de pouce', i:'−3', d:'Ton score baisse de 3.'},
+  bas:    {n:'Coup bas', i:'+5', d:'L\'adversaire le plus proche de 0 prend 5 points.'},
+  rejoue: {n:'Rejoue', i:'↺', d:'Tu pioches encore une carte.'},
+  sens:   {n:'Sens inverse', i:'⇆', d:'Le tour change de sens.'},
+  saute:  {n:'Saute', i:'⤼', d:'Le joueur suivant passe son tour.'}};
+// places autour de la table, dans le sens des aiguilles d'une montre
+const SEATS = {2:['tc','bc'], 3:['tc','br','bl'], 4:['tc','r','bc','l'], 5:['tl','tr','r','bc','l'], 6:['tl','tr','r','br','bl','l']};
+const cardPts = id => { const r = id % 13 + 1; return r <= 10 ? r : FACE_PTS[r]; };
+const cardName = id => typeof id === 'string' ? SPECIALS[id].n : `${RANKS[id % 13]} ${SUITS[Math.floor(id / 13)].s}`;
+
+if (!st.zero || typeof st.zero !== 'object') st.zero = {};
+if (![2,3,4,5,6].includes(st.zero.n)) st.zero.n = 4;
+if (![10,20,30,50].includes(st.zero.start)) st.zero.start = 20;
+if (!Array.isArray(st.zero.names)) st.zero.names = [];
+let zg = st.zero.game && Array.isArray(st.zero.game.pl) ? st.zero.game : null;   // partie en cours
+let zAnim = null;
+if (zg && (!Array.isArray(zg.deck) || !SEATS[zg.pl.length] || zg.pl.some(x => !x || typeof x.name !== 'string' || typeof x.score !== 'number'))) zg = st.zero.game = null;
+
+function zCardHTML(id, cls = '') {
+  if (id == null) return `<div class="pcard empty ${cls}"></div>`;
+  if (typeof id === 'string') { const sp = SPECIALS[id]; return `<div class="pcard sp ${cls}"><div><i>${sp.i}</i><b>${sp.n}</b></div></div>`; }
+  const su = SUITS[Math.floor(id / 13)], r = id % 13, pts = cardPts(id);
+  return `<div class="pcard face${su.red ? ' red' : ''} ${cls}"><span class="r">${RSHORT[r]}<small>${su.s}</small></span><span class="big">${r >= 10 ? RSHORT[r] : su.s}</span><span class="pts ${pts < 0 ? 'neg' : 'pos'}">${pts > 0 ? '+' : ''}${pts}</span></div>`;
+}
+function zNewGame() {
+  const n = st.zero.n, names = [...Array(n)].map((_, i) => (st.zero.names[i] || '').trim() || `Joueur ${i + 1}`);
+  const deck = shuffled(52);
+  for (const k of Object.keys(SPECIALS)) deck.splice(rnd(deck.length + 1), 0, k);
+  zg = st.zero.game = {pl: names.map(name => ({name, score: st.zero.start})), deck, turn: rnd(n), dir: 1, last: null, lastBy: -1, info: '', over: false};
+  st.hist.zero = [];
+  zg.info = `${esc(zg.pl[zg.turn].name)} commence, tiré au sort.`;
+  save(); render();
+}
+function zNext(steps = 1) { const n = zg.pl.length; zg.turn = ((zg.turn + zg.dir * steps) % n + n) % n; }
+function zDraw() {
+  if (!zg || zg.over || rolling || zAnim) return;
+  const normals = zg.deck.filter(c => typeof c === 'number').length;
+  if (!normals) return zEnd('La pioche est vide.');
+  const id = zg.deck.pop(), me = zg.turn, p = zg.pl[me], drawer = p.name;
+  zg.last = id; zg.lastBy = me;
+  let info = '', pop = null, moved = false, hist = '';
+  if (typeof id === 'number') {
+    const pts = cardPts(id), before = p.score;
+    p.score = Math.max(0, p.score + pts);
+    pop = {i: me, t: (pts > 0 ? '+' : '') + pts, up: pts > 0};
+    info = `<b>${esc(p.name)}</b> pioche ${cardName(id)} : ${pts > 0 ? '+' : ''}${pts} → ${p.score} point${p.score > 1 ? 's' : ''}.`;
+    hist = `${pts > 0 ? '+' : ''}${pts} → ${p.score}`;
+    if (p.score === 0) { zg.info = info; zAddHist(p.name, cardName(id), hist); return zEnd(`${esc(p.name)} est tombé à 0 !`, me); }
+    zNext();
+    void before;
+  } else {
+    const sp = SPECIALS[id], others = zg.pl.map((_, i) => i).filter(i => i !== me);
+    switch (id) {
+      case 'place': {
+        const names = zg.pl.map(x => x.name);
+        zg.pl.forEach((x, i) => { x.name = names[(i - 1 + names.length) % names.length]; });
+        moved = true;
+        info = `<b>Changement de place !</b> Tout le monde tourne d'une place dans le sens des aiguilles d'une montre.`;
+        zNext(); break;
+      }
+      case 'swap': {
+        const o = pick(others), t = p.score; p.score = zg.pl[o].score; zg.pl[o].score = t;
+        info = `<b>${esc(p.name)}</b> échange son score avec <b>${esc(zg.pl[o].name)}</b> : ${p.score} contre ${zg.pl[o].score}.`;
+        hist = `avec ${zg.pl[o].name}`;
+        if (p.score === 0) { zg.info = info; zAddHist(p.name, sp.n, hist); return zEnd(`${esc(p.name)} récupère un score de 0 !`, me); }
+        zNext(); break;
+      }
+      case 'pouce': {
+        p.score = Math.max(0, p.score - 3); pop = {i: me, t: '−3', up: false};
+        info = `<b>${esc(p.name)}</b> : coup de pouce, −3 → ${p.score}.`;
+        if (p.score === 0) { zg.info = info; zAddHist(p.name, sp.n, '−3 → 0'); return zEnd(`${esc(p.name)} est tombé à 0 !`, me); }
+        zNext(); break;
+      }
+      case 'bas': {
+        const o = others.reduce((a, b) => zg.pl[b].score < zg.pl[a].score ? b : a);
+        zg.pl[o].score += 5; pop = {i: o, t: '+5', up: true};
+        info = `<b>Coup bas !</b> ${esc(zg.pl[o].name)} prend 5 points → ${zg.pl[o].score}.`;
+        hist = `+5 à ${zg.pl[o].name}`;
+        zNext(); break;
+      }
+      case 'rejoue': info = `<b>${esc(p.name)}</b> rejoue !`; break;
+      case 'sens': zg.dir *= -1; info = `<b>Sens inverse !</b> Le tour repart dans l'autre sens.`; zNext(); break;
+      case 'saute': { zNext(); const skipped = zg.pl[zg.turn].name; zNext(); info = `<b>Saute !</b> ${esc(skipped)} passe son tour.`; hist = skipped + ' passe'; break; }
+    }
+    // la carte spéciale repart dans la pioche, à une place au hasard
+    zg.deck.splice(rnd(zg.deck.length + 1), 0, id);
+  }
+  zAddHist(drawer, cardName(id), hist);
+  zg.info = info + ` Au tour de <b>${esc(zg.pl[zg.turn].name)}</b>.`;
+  save();
+  zAnim = {pop, moved};
+  render();
+  tick(typeof id === 'string' ? 990 : 760);
+  try { navigator.vibrate && navigator.vibrate(typeof id === 'string' ? [30, 50, 30] : 30); } catch (e) {}
+  zAnim = null;
+  if (!zg.deck.some(c => typeof c === 'number')) zEnd('La pioche est vide.');
+}
+function zAddHist(who, card, extra) {
+  const h = st.hist.zero = st.hist.zero || [];
+  h.unshift({v: [who, card, extra]}); if (h.length > 60) h.length = 60;
+}
+function zEnd(why, winner) {
+  zg.over = true;
+  if (winner == null) { const min = Math.min(...zg.pl.map(x => x.score)); winner = zg.pl.findIndex(x => x.score === min); }
+  zg.winner = winner; zg.why = why;
+  save(); render();
+  tick(660); setTimeout(() => tick(880), 140); setTimeout(() => tick(1180), 280);
+}
+function renderZero() {
+  const on = st.mode === 'zero';
+  $('zero').hidden = !on; $('zeroBox').hidden = !on;
+  if (!on) { $('zWin').hidden = true; result.hidden = false; return; }
+  diceBox.hidden = true; deckEl.hidden = true; rollBtn.hidden = true; $('findBtn').hidden = true; $('pickBtns').hidden = true;
+  result.hidden = true;
+  $('zSetup').hidden = !!zg; $('zTable').hidden = !zg; $('zStop').hidden = !zg;
+  if (!zg) {
+    $('zN').innerHTML = seg('zn', [2,3,4,5,6].map(n => [n, n]), st.zero.n);
+    $('zStart').innerHTML = seg('zs', [10,20,30,50].map(n => [n, n]), st.zero.start);
+    const cur = [...$('zNames').querySelectorAll('input')].length;
+    if (cur !== st.zero.n) $('zNames').innerHTML = [...Array(st.zero.n)].map((_, i) => `<input type="text" maxlength="16" data-i="${i}" placeholder="Joueur ${i + 1}" value="${esc(st.zero.names[i] || '')}" aria-label="Nom du joueur ${i + 1}">`).join('');
+    $('zWin').hidden = true; $('zLeft').textContent = '';
+    return;
+  }
+  const seats = SEATS[zg.pl.length], left = zg.deck.filter(c => typeof c === 'number').length;
+  const center = `<div class="center"><div class="zpile">
+      <div class="pcard back" id="zPile" role="button" tabindex="0" aria-label="Piocher une carte"><span>${left} carte${left > 1 ? 's' : ''}</span></div>
+      ${zCardHTML(zg.last, zAnim ? 'flipin' : '')}</div>
+    <p class="zinfo" aria-live="polite">${zg.info || ''}</p>
+    <button class="roll" id="zDrawBtn" type="button"${zg.over ? ' disabled' : ''}>Piocher</button></div>`;
+  $('zSeats').innerHTML = center + zg.pl.map((x, i) => {
+    const cls = ['seat', seats[i], !zg.over && i === zg.turn ? 'turn' : '', zg.over && i === zg.winner ? 'win' : '', zAnim && zAnim.moved ? 'moved' : ''].join(' ');
+    const pop = zAnim && zAnim.pop && zAnim.pop.i === i ? `<span class="pop ${zAnim.pop.up ? 'up' : 'down'}">${zAnim.pop.t}</span>` : '';
+    const lc = zg.lastBy === i && zg.last != null ? 'Dernière : ' + cardName(zg.last) : '';
+    return `<div class="${cls}" style="grid-area:${seats[i]}"><span class="nm">${esc(x.name)}</span><span class="sc">${x.score}<small>pts</small></span><span class="lc">${esc(lc)}</span>${pop}</div>`;
+  }).join('');
+  $('zLeft').textContent = `${left} carte${left > 1 ? 's' : ''} dans la pioche`;
+  $('zWin').hidden = !zg.over;
+  if (zg.over) {
+    $('zWinT').textContent = `${zg.pl[zg.winner].name} a gagné !`;
+    $('zWinWhy').innerHTML = zg.why || '';
+    $('zRank').innerHTML = zg.pl.map((x, i) => ({x, i})).sort((a, b) => a.x.score - b.x.score).map(({x}) => `<li>${esc(x.name)} : ${x.score} point${x.score > 1 ? 's' : ''}</li>`).join('');
+  }
+}
+$('zero').addEventListener('click', e => {
+  const b = e.target.closest('.seg button');
+  if (b) { const k = b.parentElement.dataset.k; if (k === 'zn') st.zero.n = +b.dataset.v; if (k === 'zs') st.zero.start = +b.dataset.v; save(); render(); return; }
+  if (e.target.closest('#zDrawBtn') || e.target.closest('#zPile')) zDraw();
+});
+$('zero').addEventListener('keydown', e => { if (e.target.id === 'zPile' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); zDraw(); } });
+$('zNames').addEventListener('input', e => { const i = +e.target.dataset.i; if (!isNaN(i)) { st.zero.names[i] = e.target.value; save(); } });
+$('zGo').addEventListener('click', zNewGame);
+$('zAgain').addEventListener('click', () => {
+  // mêmes joueurs, dans l'ordre de la partie précédente
+  st.zero.names = zg ? zg.pl.map(x => x.name).map((n, i) => /^Joueur \d+$/.test(n) ? '' : n) : st.zero.names;
+  zNewGame();
+});
+$('zNew').addEventListener('click', () => { zg = st.zero.game = null; save(); render(); });
+$('zStop').addEventListener('click', e => twoTap(e.currentTarget, 'Arrêter la partie', () => { zg = st.zero.game = null; save(); render(); }));
+
 // ---------- plein écran (tablettes, Android, ordinateur) ----------
 {
   const root = document.documentElement;
