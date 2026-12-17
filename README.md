@@ -8,4 +8,6 @@ Des dés à lancer sur téléphone ou ordinateur :
 - **Maisons** : 1 ou 2 maisons, 1 à 3 maisons, ou 1 à 4 maisons + hôtel.
 - **Perso** : un dé dont on écrit soi-même les 6 faces.
 
+- **Éléments** (`cartes.html`) : jeu de cartes à plusieurs appareils, une centrale (pioche) et un téléphone par joueur.
+
 S'installe sur l'écran d'accueil (PWA) et marche sans internet.
