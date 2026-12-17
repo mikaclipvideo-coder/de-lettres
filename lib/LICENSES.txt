@@ -33,3 +33,5 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 //  http://www.opensource.org/licenses/mit-license.php
 //
 // The word 'QR Code' is registered trademark of
+
+== jsQR 1.4.0 (lib/jsQR.js) — licence Apache-2.0, https://github.com/cozmo/jsQR ==
