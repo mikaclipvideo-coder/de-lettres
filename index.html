@@ -286,7 +286,7 @@ h2{font-size:26px;margin:0;font-weight:600}
       <button class="tab" role="menuitemradio" data-m="couleurs" type="button" style="--ic:#e23b2e"><span class="ic">●</span><b>Dés de couleurs</b><span>Rouge, bleu, jaune, vert, orange, violet</span></button>
       <button class="tab" role="menuitemradio" data-m="perso" type="button" style="--ic:#8b4fd6"><span class="ic">✎</span><b>Dé personnalisé</b><span>Tes propres faces, avec un 2e dé qui s'adapte</span></button>
       <button class="tab" role="menuitemradio" data-m="monopoly" type="button" style="--ic:#f08a24"><span class="ic">?</span><b>Monopoly</b><span>Cartes Chance et Communauté, dé des maisons</span></button>
-      <button class="tab" role="menuitemradio" data-m="zero" type="button" style="--ic:#d8342b"><span class="ic">0</span><b>Zéro point</b><span>Jeu de cartes de 2 à 6 joueurs : le premier à 0 gagne</span></button>
+      <button class="tab" role="menuitemradio" data-m="zero" type="button" style="--ic:#d8342b"><span class="ic">0</span><b>Zéro point</b><span>Jeu de cartes de 1 à 6 joueurs : le premier à 0 gagne</span></button>
       <a class="tab" href="cartes.html" style="--ic:#9b5cf0;text-decoration:none"><span class="ic">É</span><b>Éléments</b><span>Jeu de cartes : une centrale + un téléphone par joueur</span></a>
       <p class="note">D'autres jeux viendront s'ajouter ici.</p>
     </div>
@@ -936,13 +936,13 @@ const SPECIALS = {
   jackpot:{n:'Jackpot !', i:'0', d:'Tous tes points sont supprimés : tu as gagné !'}};
 const DECK_SPECIALS = Object.keys(SPECIALS).filter(k => k !== 'jackpot');
 // places autour de la table, dans le sens des aiguilles d'une montre
-const SEATS = {2:['tc','bc'], 3:['tc','br','bl'], 4:['tc','r','bc','l'], 5:['tl','tr','r','bc','l'], 6:['tl','tr','r','br','bl','l']};
+const SEATS = {1:['bc'], 2:['tc','bc'], 3:['tc','br','bl'], 4:['tc','r','bc','l'], 5:['tl','tr','r','bc','l'], 6:['tl','tr','r','br','bl','l']};
 const cardPts = id => { const r = id % 13 + 1; return r === 1 ? -10 : r <= 10 ? r : FACE_PTS[r]; };  // As = −10
 const JACKPOT_CHANCE = 1 / 400;  // carte Jackpot : très rare, une seule fois par partie
 const cardName = id => typeof id === 'string' ? SPECIALS[id].n : `${RANKS[id % 13]} ${SUITS[Math.floor(id / 13)].s}`;
 
 if (!st.zero || typeof st.zero !== 'object') st.zero = {};
-if (![2,3,4,5,6].includes(st.zero.n)) st.zero.n = 4;
+if (![1,2,3,4,5,6].includes(st.zero.n)) st.zero.n = 4;
 if (![10,20,30,50].includes(st.zero.start)) st.zero.start = 20;
 if (!Array.isArray(st.zero.names)) st.zero.names = [];
 let zg = st.zero.game && Array.isArray(st.zero.game.pl) ? st.zero.game : null;   // partie en cours
@@ -993,7 +993,7 @@ function zDraw() {
         info = `<b>Changement de place !</b> Tout le monde tourne d'une place dans le sens des aiguilles d'une montre.`;
         zNext(); break;
       }
-      case 'swap': {
+      case 'swap': if (!others.length) { info = `<b>${esc(p.name)}</b> : seul à la table, la carte n'a pas d'effet.`; zNext(); break; } {
         const o = pick(others), t = p.score; p.score = zg.pl[o].score; zg.pl[o].score = t;
         info = `<b>${esc(p.name)}</b> échange son score avec <b>${esc(zg.pl[o].name)}</b> : ${p.score} contre ${zg.pl[o].score}.`;
         hist = `avec ${zg.pl[o].name}`;
@@ -1006,7 +1006,7 @@ function zDraw() {
         if (p.score === 0) { zg.info = info; zAddHist(p.name, sp.n, '−3 → 0'); return zEnd(`${esc(p.name)} est tombé à 0 !`, me); }
         zNext(); break;
       }
-      case 'bas': {
+      case 'bas': if (!others.length) { info = `<b>${esc(p.name)}</b> : seul à la table, la carte n'a pas d'effet.`; zNext(); break; } {
         const o = others.reduce((a, b) => zg.pl[b].score < zg.pl[a].score ? b : a);
         zg.pl[o].score += 5; pop = {i: o, t: '+5', up: true};
         info = `<b>Coup bas !</b> ${esc(zg.pl[o].name)} prend 5 points → ${zg.pl[o].score}.`;
@@ -1070,7 +1070,7 @@ function renderZero() {
   result.hidden = true;
   $('zSetup').hidden = !!zg; $('zTable').hidden = !zg; $('zStop').hidden = !zg;
   if (!zg) {
-    $('zN').innerHTML = seg('zn', [2,3,4,5,6].map(n => [n, n]), st.zero.n);
+    $('zN').innerHTML = seg('zn', [1,2,3,4,5,6].map(n => [n, n]), st.zero.n);
     $('zStart').innerHTML = seg('zs', [10,20,30,50].map(n => [n, n]), st.zero.start);
     const cur = [...$('zNames').querySelectorAll('input')].length;
     if (cur !== st.zero.n) $('zNames').innerHTML = [...Array(st.zero.n)].map((_, i) => `<input type="text" maxlength="16" data-i="${i}" placeholder="Joueur ${i + 1}" value="${esc(st.zero.names[i] || '')}" aria-label="Nom du joueur ${i + 1}">`).join('');

@@ -1,5 +1,5 @@
 // Garde la page en cache pour qu'elle marche sans internet.
-const CACHE = 'des-v14';
+const CACHE = 'des-v15';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'cartes.html', 'lib/peerjs.min.js', 'lib/qrcode.js', 'lib/jsQR.js'];
 
 self.addEventListener('install', e => {
