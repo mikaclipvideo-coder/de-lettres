@@ -220,6 +220,7 @@ h2{font-size:26px;margin:0;font-weight:600}
 .pcard.face .pts{position:absolute;bottom:5%;right:8%;font:800 calc(var(--pw) * .15)/1 Nunito,sans-serif;padding:3px 6px;border-radius:999px;background:#eef1fb;color:#14204a}
 .pcard.face .pts.neg{background:#2fa84f;color:#fff}.pcard.face .pts.pos{background:#ffe1dd;color:#b5221a}
 .pcard.sp{background:linear-gradient(160deg,#8b4fd6,#5a2bab);color:#fff;padding:8%;text-align:center}
+.pcard.sp.gold{background:linear-gradient(160deg,#ffe27a,#f6b40e);color:#4a3000;box-shadow:0 0 0 4px #fff,0 0 30px #ffd23f}
 .pcard.sp b{font:700 calc(var(--pw) * .14)/1.1 Fredoka,sans-serif}
 .pcard.sp i{font-style:normal;display:block;font:700 calc(var(--pw) * .32)/1 Fredoka,sans-serif;margin-bottom:4px}
 .pcard.empty{border:3px dashed rgba(255,255,255,.35)}
@@ -334,13 +335,15 @@ h2{font-size:26px;margin:0;font-weight:600}
     <div id="zeroBox">
       <div class="head"><h2>Les règles</h2><span class="count" id="zLeft"></span></div>
       <ul class="hint rules">
-        <li>Chacun part du même score. Le premier qui <b>tombe à 0</b> gagne. Si la pioche est vide avant, le plus petit score gagne.</li>
-        <li><b>As à 10</b> : le score monte de la valeur de la carte (As = +1, 7 = +7…).</li>
-        <li><b>Valet −5</b>, <b>Dame −7</b>, <b>Roi −10</b> : le score descend.</li>
-        <li>Les 52 cartes ne reviennent jamais. Les cartes spéciales repartent dans la pioche :</li>
+        <li>Chacun part du même score. Le premier qui <b>tombe à 0</b> gagne.</li>
+        <li><b>2 à 10</b> : le score monte de la valeur de la carte (7 = +7…).</li>
+        <li><b>Valet −5</b>, <b>Dame −7</b>, <b>Roi −10</b>, <b>As −10</b> : le score descend.</li>
+        <li>Une carte tirée ne revient pas tant que la pioche n'est pas finie. Quand elle est finie, les 52 cartes sont remélangées et on continue avec les mêmes scores. Les cartes spéciales repartent toujours dans la pioche :</li>
         <li><b>Changement de place</b> : tous les joueurs tournent d'une place dans le sens des aiguilles d'une montre et prennent le score de cette place.</li>
         <li><b>Échange</b> : tu échanges ton score avec un joueur tiré au sort. <b>Coup de pouce</b> : −3 pour toi. <b>Coup bas</b> : +5 pour l'adversaire le plus proche de 0.</li>
         <li><b>Rejoue</b> : tu pioches encore. <b>Sens inverse</b> : le tour change de sens. <b>Saute</b> : le joueur suivant passe son tour.</li>
+        <li><b>Divisé par 2</b> et <b>Divisé par 5</b> : ton score est divisé, arrondi au-dessus (15 ÷ 2 = 8).</li>
+        <li><b>Jackpot</b> : tous tes points sont supprimés, tu as gagné ! Elle sort très, très rarement, et au plus une fois par partie.</li>
       </ul>
       <div class="tools"><button class="btn" id="zStop" type="button">Arrêter la partie</button></div>
     </div>
@@ -923,10 +926,15 @@ const SPECIALS = {
   bas:    {n:'Coup bas', i:'+5', d:'L\'adversaire le plus proche de 0 prend 5 points.'},
   rejoue: {n:'Rejoue', i:'↺', d:'Tu pioches encore une carte.'},
   sens:   {n:'Sens inverse', i:'⇆', d:'Le tour change de sens.'},
-  saute:  {n:'Saute', i:'⤼', d:'Le joueur suivant passe son tour.'}};
+  saute:  {n:'Saute', i:'⤼', d:'Le joueur suivant passe son tour.'},
+  div2:   {n:'Divisé par 2', i:'÷2', d:'Ton score est divisé par 2, arrondi au-dessus.'},
+  div5:   {n:'Divisé par 5', i:'÷5', d:'Ton score est divisé par 5, arrondi au-dessus.'},
+  jackpot:{n:'Jackpot !', i:'0', d:'Tous tes points sont supprimés : tu as gagné !'}};
+const DECK_SPECIALS = Object.keys(SPECIALS).filter(k => k !== 'jackpot');
 // places autour de la table, dans le sens des aiguilles d'une montre
 const SEATS = {2:['tc','bc'], 3:['tc','br','bl'], 4:['tc','r','bc','l'], 5:['tl','tr','r','bc','l'], 6:['tl','tr','r','br','bl','l']};
-const cardPts = id => { const r = id % 13 + 1; return r <= 10 ? r : FACE_PTS[r]; };
+const cardPts = id => { const r = id % 13 + 1; return r === 1 ? -10 : r <= 10 ? r : FACE_PTS[r]; };  // As = −10
+const JACKPOT_CHANCE = 1 / 400;  // carte Jackpot : très rare, une seule fois par partie
 const cardName = id => typeof id === 'string' ? SPECIALS[id].n : `${RANKS[id % 13]} ${SUITS[Math.floor(id / 13)].s}`;
 
 if (!st.zero || typeof st.zero !== 'object') st.zero = {};
@@ -939,14 +947,14 @@ if (zg && (!Array.isArray(zg.deck) || !SEATS[zg.pl.length] || zg.pl.some(x => !x
 
 function zCardHTML(id, cls = '') {
   if (id == null) return `<div class="pcard empty ${cls}"></div>`;
-  if (typeof id === 'string') { const sp = SPECIALS[id]; return `<div class="pcard sp ${cls}"><div><i>${sp.i}</i><b>${sp.n}</b></div></div>`; }
+  if (typeof id === 'string') { const sp = SPECIALS[id]; return `<div class="pcard sp${id === 'jackpot' ? ' gold' : ''} ${cls}"><div><i>${sp.i}</i><b>${sp.n}</b></div></div>`; }
   const su = SUITS[Math.floor(id / 13)], r = id % 13, pts = cardPts(id);
   return `<div class="pcard face${su.red ? ' red' : ''} ${cls}"><span class="r">${RSHORT[r]}<small>${su.s}</small></span><span class="big">${r >= 10 ? RSHORT[r] : su.s}</span><span class="pts ${pts < 0 ? 'neg' : 'pos'}">${pts > 0 ? '+' : ''}${pts}</span></div>`;
 }
 function zNewGame() {
   const n = st.zero.n, names = [...Array(n)].map((_, i) => (st.zero.names[i] || '').trim() || `Joueur ${i + 1}`);
   const deck = shuffled(52);
-  for (const k of Object.keys(SPECIALS)) deck.splice(rnd(deck.length + 1), 0, k);
+  for (const k of DECK_SPECIALS) deck.splice(rnd(deck.length + 1), 0, k);
   zg = st.zero.game = {pl: names.map(name => ({name, score: st.zero.start})), deck, turn: rnd(n), dir: 1, last: null, lastBy: -1, info: '', over: false};
   st.hist.zero = [];
   zg.info = `${esc(zg.pl[zg.turn].name)} commence, tiré au sort.`;
@@ -955,9 +963,11 @@ function zNewGame() {
 function zNext(steps = 1) { const n = zg.pl.length; zg.turn = ((zg.turn + zg.dir * steps) % n + n) % n; }
 function zDraw() {
   if (!zg || zg.over || rolling || zAnim) return;
-  const normals = zg.deck.filter(c => typeof c === 'number').length;
-  if (!normals) return zEnd('La pioche est vide.');
-  const id = zg.deck.pop(), me = zg.turn, p = zg.pl[me], drawer = p.name;
+  if (!zg.deck.some(c => typeof c === 'number')) zRefill();
+  let id;
+  if (!zg.jackpot && Math.random() < JACKPOT_CHANCE) { id = 'jackpot'; zg.jackpot = true; }
+  else id = zg.deck.pop();
+  const me = zg.turn, p = zg.pl[me], drawer = p.name;
   zg.last = id; zg.lastBy = me;
   let info = '', pop = null, moved = false, hist = '';
   if (typeof id === 'number') {
@@ -1001,12 +1011,27 @@ function zDraw() {
       }
       case 'rejoue': info = `<b>${esc(p.name)}</b> rejoue !`; break;
       case 'sens': zg.dir *= -1; info = `<b>Sens inverse !</b> Le tour repart dans l'autre sens.`; zNext(); break;
+      case 'div2': case 'div5': {
+        const d = id === 'div2' ? 2 : 5, before = p.score;
+        p.score = Math.ceil(p.score / d);
+        pop = {i: me, t: '÷' + d, up: false};
+        info = `<b>${esc(p.name)}</b> : divisé par ${d}, ${before} → ${p.score}.`;
+        hist = `${before} → ${p.score}`;
+        zNext(); break;
+      }
+      case 'jackpot': {
+        p.score = 0; zg.info = `<b>JACKPOT !</b> Tous les points de ${esc(p.name)} sont supprimés.`;
+        zAddHist(drawer, sp.n, '→ 0');
+        return zEnd(`JACKPOT ! Tous les points de ${esc(p.name)} sont supprimés.`, me);
+      }
       case 'saute': { zNext(); const skipped = zg.pl[zg.turn].name; zNext(); info = `<b>Saute !</b> ${esc(skipped)} passe son tour.`; hist = skipped + ' passe'; break; }
     }
     // la carte spéciale repart dans la pioche, à une place au hasard
     zg.deck.splice(rnd(zg.deck.length + 1), 0, id);
   }
   zAddHist(drawer, cardName(id), hist);
+  // pioche finie : les 52 cartes sont remélangées, les scores restent
+  if (!zg.deck.some(c => typeof c === 'number')) { zRefill(); info += ' <b>La pioche est finie : les 52 cartes sont remélangées !</b>'; }
   zg.info = info + ` Au tour de <b>${esc(zg.pl[zg.turn].name)}</b>.`;
   save();
   zAnim = {pop, moved};
@@ -1014,7 +1039,13 @@ function zDraw() {
   tick(typeof id === 'string' ? 990 : 760);
   try { navigator.vibrate && navigator.vibrate(typeof id === 'string' ? [30, 50, 30] : 30); } catch (e) {}
   zAnim = null;
-  if (!zg.deck.some(c => typeof c === 'number')) zEnd('La pioche est vide.');
+}
+function zRefill() {
+  const specials = zg.deck.filter(c => typeof c === 'string' && c !== 'jackpot');
+  for (const k of DECK_SPECIALS) if (!specials.includes(k)) specials.push(k);
+  const deck = shuffled(52);
+  for (const k of specials) deck.splice(rnd(deck.length + 1), 0, k);
+  zg.deck = deck; zg.round = (zg.round || 1) + 1;
 }
 function zAddHist(who, card, extra) {
   const h = st.hist.zero = st.hist.zero || [];
@@ -1054,7 +1085,7 @@ function renderZero() {
     const lc = zg.lastBy === i && zg.last != null ? 'Dernière : ' + cardName(zg.last) : '';
     return `<div class="${cls}" style="grid-area:${seats[i]}"><span class="nm">${esc(x.name)}</span><span class="sc">${x.score}<small>pts</small></span><span class="lc">${esc(lc)}</span>${pop}</div>`;
   }).join('');
-  $('zLeft').textContent = `${left} carte${left > 1 ? 's' : ''} dans la pioche`;
+  $('zLeft').textContent = `${left} carte${left > 1 ? 's' : ''} dans la pioche · pioche n° ${zg.round || 1}`;
   $('zWin').hidden = !zg.over;
   if (zg.over) {
     $('zWinT').textContent = `${zg.pl[zg.winner].name} a gagné !`;
