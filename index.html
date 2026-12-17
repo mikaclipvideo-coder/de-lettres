@@ -72,8 +72,6 @@ h1,h2{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;text-wrap:balance}
 .lab small{font:700 calc(var(--s) * .13)/1 Nunito,sans-serif;color:#56608a}
 .cross{width:62%;height:auto}
 .lab .tw{font-size:calc(var(--s) * .3);white-space:nowrap}
-.face.speed{background:radial-gradient(circle at 30% 25%,#ff7a6e 0%,#e23b2e 50%,#b5221a 100%);color:#fff;box-shadow:inset 0 0 0 2px rgba(0,0,0,.1),inset -6px -8px 18px rgba(0,0,0,.25)}
-.face.speed svg{width:66%;height:auto}
 .pips{width:76%;height:76%;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);place-items:center}
 .pips i{width:62%;aspect-ratio:1;border-radius:50%}
 .pips i.on{background:radial-gradient(circle at 35% 30%,#3a3f55,#0d1020);box-shadow:inset 0 2px 2px rgba(0,0,0,.5)}
@@ -122,6 +120,50 @@ h2{font-size:26px;margin:0;font-weight:600}
 .btn{font:700 15px/1 Nunito,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .btn:hover{border-color:var(--field)}.btn:disabled{opacity:.45;cursor:not-allowed}
 .rules{margin:6px 0 0;padding-left:20px}.rules li{margin:2px 0}.rules b{color:var(--ink)}
+/* ---- cartes Chance / Communauté ---- */
+.deck{--cw:clamp(240px,74vw,330px);--ch:calc(var(--cw) * .62);position:relative;width:var(--cw);height:calc(var(--ch) + 24px);margin:12px auto 8px;perspective:1200px}
+.deck-chance{--deckc:#f08a24}.deck-communaute{--deckc:#1fa2b8}
+.cb,.cface{position:absolute;left:0;top:12px;width:var(--cw);height:var(--ch);border-radius:16px}
+.cb,.cback{background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.35),transparent 60%),var(--deckc);border:4px solid #fff;display:grid;place-items:center;color:#fff;
+  box-shadow:0 2px 0 rgba(0,0,0,.15),0 10px 22px rgba(0,0,30,.35)}
+.cb{transform:translate(calc(var(--i) * -3px),calc(var(--i) * -3px))}
+.bk{display:grid;place-items:center;gap:2px}
+.bk .q{font:700 calc(var(--cw) * .28)/1 Fredoka,sans-serif;text-shadow:0 3px 0 rgba(0,0,0,.15)}
+.bk svg{width:calc(var(--cw) * .3);height:auto}
+.bk small{font:700 calc(var(--cw) * .07)/1 Fredoka,sans-serif}
+.shuffling .cb{animation:riffle .45s ease-in-out var(--dl) 3 alternate}
+@keyframes riffle{from{transform:translate(calc(var(--i) * -3px),calc(var(--i) * -3px)) rotate(0)}to{transform:translate(var(--dx),-16px) rotate(var(--rt))}}
+.flip{position:absolute;inset:12px 0 auto 0;height:var(--ch);transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.8,.3,1),opacity .25s;opacity:0;transform:translateY(-24px)}
+.flip.show{opacity:1;transform:translateY(0)}
+.flip.show.open{transform:rotateY(180deg) scale(1.03)}
+.flip .cface{top:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.cfront{transform:rotateY(180deg);background:#fff;color:#14204a;display:flex;flex-direction:column;overflow:hidden;border:4px solid #fff;box-shadow:0 10px 26px rgba(0,0,30,.4)}
+.cfront .band{background:var(--deckc);color:#fff;font:700 17px/1 Fredoka,sans-serif;padding:9px 14px;text-align:left;border-radius:10px 10px 0 0}
+.cfront .txt{flex:1;display:grid;place-items:center;padding:8px 16px;font:600 clamp(16px,4.4vw,20px)/1.25 Fredoka,sans-serif;text-align:center;text-wrap:balance}
+.cfront .act{font:700 13px/1.2 Nunito,sans-serif;color:#d8342b;padding:0 12px 10px}
+.prop{position:absolute;left:50%;top:0;transform:translateX(-50%);width:min(240px,66vw);height:calc(var(--ch) + 20px);background:#fff;border-radius:12px;color:#14204a;
+  display:flex;flex-direction:column;box-shadow:0 10px 26px rgba(0,0,30,.4);overflow:hidden;border:3px solid #fff}
+.prop .pband{background:var(--pc);color:#fff;padding:10px 8px;font:700 13px/1.2 Nunito,sans-serif;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.prop .pname{flex:1;display:grid;place-items:center;font:700 clamp(19px,5.4vw,24px)/1.15 Fredoka,sans-serif;padding:6px 12px;text-wrap:balance}
+.prop .pstat{padding:0 8px 12px;font:800 16px/1.2 Nunito,sans-serif;min-height:31px}
+.pstat.free{color:#1d8a3e}.pstat.taken{color:#d8342b}
+.spinning .pname{opacity:.75}
+.pickbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.btn2{min-height:54px;padding:0 26px;border-radius:999px;border:2px solid #fff;background:transparent;color:#fff;font:600 19px/1 Fredoka,sans-serif;cursor:pointer}
+.btn2.ok{background:#2fa84f;border-color:#2fa84f}
+.btn2.hot{background:#fff;color:#1735b0}
+.btn2:disabled{opacity:.35;cursor:not-allowed}
+.plist{list-style:none;padding:0;margin:8px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 16px}
+.plist li{display:flex;align-items:center;gap:8px}
+.plist .dot{flex:none;width:18px;height:18px}
+.plist input{flex:1;font-size:16px;min-height:44px;padding:0 10px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.plist input:focus-visible{outline:3px solid var(--field);outline-offset:1px}
+.own{flex:none;min-width:94px;min-height:44px;border-radius:999px;border:2px solid #2fa84f;background:transparent;color:light-dark(#1d7a38,#6fd38c);font:700 14px/1 Nunito,sans-serif;cursor:pointer}
+.own[aria-pressed=true]{background:#d8342b;border-color:#d8342b;color:#fff}
+.del{flex:none;width:44px;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--muted);font:700 20px/1 Nunito,sans-serif;cursor:pointer}
+.hist li.long{font:600 14px/1.3 Nunito,sans-serif;max-width:100%}
+.btn.warn{border-color:#d8342b;color:#d8342b}
+@media(max-width:700px){.plist{grid-template-columns:minmax(0,1fr)}}
 .edit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:6px}
 .edit label{display:grid;gap:4px;font-size:14px;color:var(--muted);font-weight:600}
 .edit input{font-size:16px;min-height:44px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
@@ -157,6 +199,16 @@ h2{font-size:26px;margin:0;font-weight:600}
   </div>
   <div class="opts" id="opts"></div>
   <div class="dice" id="dice" aria-hidden="true"></div>
+  <div class="deck deck-chance" id="deck" hidden>
+    <div id="pile" aria-hidden="true"></div>
+    <div class="flip" id="flip"><div class="cface cback" id="fback" aria-hidden="true"></div><div class="cface cfront" id="ffront"></div></div>
+    <div class="prop" id="prop" hidden><div class="pband" id="pband"></div><div class="pname" id="pname"></div><div class="pstat" id="pstat"></div></div>
+  </div>
+  <div class="pickbtns" id="pickBtns" hidden>
+    <button class="btn2" id="reroll" type="button">Relancer</button>
+    <button class="btn2 ok" id="validate" type="button">Valider</button>
+  </div>
+  <div><button class="roll" id="findBtn" type="button" hidden>Chercher le terrain</button></div>
   <button class="roll" id="roll" type="button">Lancer le dé</button>
   <div><button class="zero" id="reset" type="button">↺ Remise à zéro</button></div>
   <p class="result" id="result" aria-live="polite"></p>
@@ -171,13 +223,18 @@ h2{font-size:26px;margin:0;font-weight:600}
       <p class="hint">Une lettre sortie est barrée et ne peut plus revenir avant la remise à zéro. Touche une lettre pour la barrer ou la remettre en jeu à la main.</p>
     </div>
     <div id="monoBox">
-      <div class="head"><h2>Comment ça marche</h2><span class="count" id="dblCount"></span></div>
-      <ul class="hint rules">
-        <li><b>Double</b> (deux dés pareils) : tu avances, puis tu rejoues.</li>
-        <li><b>3 doubles de suite</b> : direction la prison, le compteur repart à zéro.</li>
-        <li><b>Dé rapide</b> (en option) : <b>1, 2 ou 3</b> s'ajoutent au total ; <b>Bus</b> : tu avances au choix de l'un des deux dés ou du total ; <b>★</b> : après ton déplacement, avance jusqu'à la prochaine propriété libre.</li>
-        <li><b>Triple</b> (les trois dés pareils) : va sur la case de ton choix.</li>
-      </ul>
+      <div class="head"><h2>Terrains et gares</h2><span class="count" id="propCount"></span></div>
+      <p class="hint">Avant la partie, vérifie la liste : elle reprend le plateau classique, tu peux renommer, ajouter ou supprimer. Pendant la partie, touche « Libre » quand un terrain est acheté : il passe en « Occupé ».</p>
+      <ul class="plist" id="plist"></ul>
+      <div class="tools">
+        <button class="btn" id="addT" type="button">+ Ajouter un terrain</button>
+        <button class="btn" id="addG" type="button">+ Ajouter une gare</button>
+        <button class="btn" id="freeAll" type="button">Tout remettre libre</button>
+        <button class="btn" id="origList" type="button">Revenir à la liste d'origine</button>
+      </div>
+      <div class="head" style="margin:26px 0 0"><h2>Les pioches</h2><span class="count" id="pileCount"></span></div>
+      <p class="hint">Une carte tirée ne revient qu'une fois toute la pioche épuisée, puis la pioche est remélangée.</p>
+      <div class="tools"><button class="btn" id="reshuffle" type="button">Remélanger les deux pioches</button></div>
     </div>
     <div id="persoBox">
       <div class="head"><h2>Les faces de ton dé</h2></div>
@@ -220,7 +277,7 @@ const MODES = {
   couleurs:{title:'Dés de couleurs', hist:'Derniers lancers'},
   maisons:{title:'Dé des maisons', hist:'Derniers lancers'},
   perso:{title:'Dé personnalisé', hist:'Derniers lancers'},
-  monopoly:{title:'Dés Monopoly', hist:'Derniers lancers'}};
+  monopoly:{title:'Cartes Monopoly', hist:'Cartes tirées'}};
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -244,8 +301,6 @@ if (![6,8,10,12,20].includes(st.sides)) st.sides = 6;
 if (!HOUSE_SETS[st.houses]) st.houses = '12';
 if (!MODES[st.mode]) st.mode = 'lettres';
 if (st.count.perso > 2) st.count.perso = 2;
-st.speed = st.speed ? 1 : 0;
-st.dbl = +st.dbl || 0;  // doubles de suite
 if (![2,3,4,5,6].includes(st.players)) st.players = 2;
 st.pl = 0; // face du 1er dé Perso visible
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
@@ -253,7 +308,7 @@ if (MODES[location.hash.slice(1)]) st.mode = location.hash.slice(1);
 
 let cubes = [], rolling = false, resetArmed = null, timers = [];
 const available = () => ABC.filter(l => !st.used.includes(l));
-const diceCount = () => st.mode === 'lettres' ? 1 : st.mode === 'monopoly' ? 2 + st.speed : (st.count[st.mode] || 1);
+const diceCount = () => st.mode === 'lettres' ? 1 : (st.count[st.mode] || 1);
 
 // ---------- dessin des faces ----------
 function houseSvg(hotel) {
@@ -268,11 +323,6 @@ function faceHTML(v) {
   if (v.kind === 'home') {
     if (v.val === 'H') return {cls:'', html:`<div class="homes hotel">${houseSvg(true)}</div>`};
     return {cls:'', html:`<div class="homes${v.val === 1 ? ' one' : ''}">${houseSvg().repeat(v.val)}</div>`};
-  }
-  if (v.kind === 'speed') {
-    if (v.val === 'bus') return {cls:'speed', html:'<svg viewBox="0 0 40 30"><rect x="3" y="3" width="34" height="19" rx="4" fill="#fff"/><rect x="7" y="7" width="7" height="6" rx="1" fill="#e23b2e"/><rect x="16.5" y="7" width="7" height="6" rx="1" fill="#e23b2e"/><rect x="26" y="7" width="7" height="6" rx="1" fill="#e23b2e"/><circle cx="11" cy="23" r="4" fill="#1b1b2a" stroke="#fff" stroke-width="1.5"/><circle cx="29" cy="23" r="4" fill="#1b1b2a" stroke="#fff" stroke-width="1.5"/></svg>'};
-    if (v.val === 'star') return {cls:'speed', html:'<svg viewBox="0 0 40 40"><path d="M20 3l5 11 12 1.3-9 8 2.7 11.7L20 29l-10.7 6 2.7-11.7-9-8L15 14z" fill="#ffd23f" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>'};
-    return {cls:'speed', html:`<span class="t1">${v.val}</span>`};
   }
   if (v.kind === 'cross') return {cls:'', html:'<svg class="cross" viewBox="0 0 40 40"><path d="M9 9 31 31M31 9 9 31" stroke="#d8342b" stroke-width="7" stroke-linecap="round"/></svg>'};
   if (v.kind === 'lab') {
@@ -329,13 +379,13 @@ function dieFaces(k = 0) {
     case 'chiffres': return st.sides === 6 ? {fixed: PIP_FACES.map(n => ({kind:'pips', val:n}))} : {dyn: () => ({kind:'txt', val: 1 + rnd(st.sides)})};
     case 'couleurs': return {fixed: COLORS.map((_, i) => ({kind:'col', val:i}))};
     case 'maisons':  return {fixed: HOUSE_SETS[st.houses].faces.map(n => ({kind:'home', val:n}))};
-    case 'monopoly': return k < 2 ? {fixed: PIP_FACES.map(n => ({kind:'pips', val:n}))} : {fixed: [1,2,3,'bus','bus','star'].map(v => ({kind:'speed', val:v}))};
     case 'perso':    return {fixed: st.perso.map(t => ({kind:'txt', val: t.trim() || '—'}))};
     default:         return {dyn: () => ({kind:'txt', val: pick(available().length ? available() : ABC)})};
   }
 }
 
 function buildDice() {
+  if (st.mode === 'monopoly') { diceBox.innerHTML = ''; cubes = []; return; }
   const n = diceCount();
   diceBox.className = 'dice n' + n;
   diceBox.innerHTML = [...Array(n)].map(() => `<div class="scene"><div class="shadow"></div><div class="hop"><div class="tilt"><div class="cube">${
@@ -369,6 +419,7 @@ function spin(c, face, dur) {
 }
 
 function roll() {
+  if (st.mode === 'monopoly') return drawCard();
   if (rolling) return;
   if (st.mode === 'lettres' && !available().length) return;
   rolling = true; disarm();
@@ -427,20 +478,6 @@ function showResult(vals) {
     }
     case 'couleurs': html = vals.map(i => `<span class="dot" style="background:${COLORS[i].c}"></span> <b>${COLORS[i].n}</b>`).join(' '); break;
     case 'maisons': html = vals.map(v => `<b>${homeName(v)}</b>`).join(' + '); break;
-    case 'monopoly': {
-      const [a, b, sp] = vals, num = typeof sp === 'number';
-      const total = a + b + (num ? sp : 0);
-      html = `${a} + ${b}${num ? ' + ' + sp : ''} =<b>${total}</b>`;
-      const tags = [];
-      if (num && a === b && b === sp) { tags.push('Triple : va où tu veux !'); st.dbl = 0; }
-      else if (a === b) { st.dbl++; if (st.dbl >= 3) { tags.push('3 doubles : en prison !'); st.dbl = 0; } else tags.push('Double ! Rejoue'); }
-      else st.dbl = 0;
-      if (sp === 'bus') tags.push('Bus : ' + a + ', ' + b + ' ou ' + (a + b));
-      if (sp === 'star') tags.push('★ Propriété suivante');
-      tag = tags.join('</span><span class="tag">');
-      save();
-      break;
-    }
     case 'perso': html = persoText(vals, true); break;
     default: html = `Lettre tirée :<b>${esc(vals[0])}</b>`;
   }
@@ -455,10 +492,10 @@ function renderOpts() {
   const m = st.mode;
   let h = '';
   if (m === 'lettres') h = '<div class="opt">Chaque lettre ne sort qu\'une fois, jusqu\'à la remise à zéro.</div>';
+  else if (m === 'monopoly') h = `<div class="opt">Pioche ${seg('deck', Object.entries(DECKS).map(([k, d]) => [k, d.n]), st.mono.deck)}</div>`;
   else h += `<div class="opt">Dés ${seg('count', (m === 'maisons' || m === 'perso' ? [1,2] : [1,2,3]).map(n => [n, n]), st.count[m])}</div>`;
   if (m === 'chiffres') h += `<div class="opt">Faces ${seg('sides', [6,8,10,12,20].map(n => [n, n]), st.sides)}</div>`;
   if (m === 'perso' && st.count.perso === 2) h += `<div class="opt">Joueurs ${seg('players', [2,3,4,5,6].map(n => [n, n]), st.players)}</div>`;
-  if (m === 'monopoly') h = `<div class="opt">Dé rapide ${seg('speed', [[0,'Non'],[1,'Oui']], st.speed)}</div>`;
   if (m === 'maisons') h += `<div class="opt">Faces ${seg('houses', Object.entries(HOUSE_SETS).map(([k, o]) => [k, o.label]), st.houses)}</div>`;
   $('opts').innerHTML = h;
 }
@@ -467,8 +504,8 @@ function histItem(e) {
     case 'chiffres': return e.v.length > 1 ? `${e.v.join('+')} = ${e.v.reduce((a, b) => a + b, 0)}` : String(e.v[0]);
     case 'couleurs': return e.v.map(i => `<span class="dot" style="background:${COLORS[i].c}" title="${COLORS[i].n}"></span>`).join('');
     case 'maisons': return e.v.map(homeName).join(' + ');
-    case 'monopoly': { const [a, b, sp] = e.v, num = typeof sp === 'number'; return `${a}+${b}${sp !== undefined ? '+' + (num ? sp : sp === 'bus' ? 'Bus' : '★') : ''} = ${a + b + (num ? sp : 0)}${a === b ? ' · D' : ''}`; }
     case 'perso': return persoText(e.v, false);
+    case 'monopoly': return e.v[0] === 'gain' ? `<b>Gagné :</b> ${esc(e.v[1])}` : `<span class="dot" style="background:${DECKS[e.v[0]].c}"></span> ${esc(e.v[1])}`;
     default: return e.v.map(esc).join(' · ');
   }
 }
@@ -479,7 +516,6 @@ function render() {
   $('lettersBox').hidden = !letters;
   $('persoBox').hidden = m !== 'perso';
   $('monoBox').hidden = m !== 'monopoly';
-  $('dblCount').textContent = st.dbl ? `Doubles de suite : ${st.dbl}` : '';
   $('reset').hidden = !letters;
   $('histTitle').textContent = MODES[m].hist;
   document.title = MODES[m].title;
@@ -495,7 +531,7 @@ function render() {
     rollBtn.textContent = n === 0 ? 'Nouvelle partie' : 'Lancer le dé';
   } else {
     const h = st.hist[m] || [];
-    $('hist').innerHTML = h.length ? h.map(e => `<li>${histItem(e)}</li>`).join('') : '<li class="empty">Aucun lancer pour l\'instant.</li>';
+    $('hist').innerHTML = h.length ? h.map(e => `<li${m === 'monopoly' ? ' class="long"' : ''}>${histItem(e)}</li>`).join('') : `<li class="empty">${m === 'monopoly' ? 'Aucune carte tirée pour l\'instant.' : 'Aucun lancer pour l\'instant.'}</li>`;
     rollBtn.textContent = diceCount() > 1 ? 'Lancer les dés' : 'Lancer le dé';
   }
   rollBtn.disabled = rolling;
@@ -504,6 +540,7 @@ function render() {
   $('undo').disabled = rolling || !st.used.length;
   $('clear').disabled = rolling || !(st.hist[m] || []).length;
   $('reset').disabled = rolling || !st.used.length;
+  renderMono();
 }
 function renderEdit() {
   $('edit').innerHTML = st.perso.map((t, i) => `<label>Face ${i + 1}<input type="text" maxlength="18" data-i="${i}" value="${esc(t)}"></label>`).join('');
@@ -513,8 +550,225 @@ function setMode(m) {
   st.mode = m; save();
   if (location.hash.slice(1) !== m) history.replaceState(null, '', '#' + m);
   disarm(); renderOpts(); buildDice(); render();
-  result.textContent = m === 'lettres' ? 'Appuie sur le bouton ou touche le dé.' : 'Appuie sur le bouton ou touche les dés.';
+  result.textContent = m === 'lettres' ? 'Appuie sur le bouton ou touche le dé.' : m === 'monopoly' ? 'Choisis la pioche, puis tire une carte.' : 'Appuie sur le bouton ou touche les dés.';
 }
+
+// ---------- Monopoly : pioches Chance / Communauté (cartes inventées) ----------
+const DECKS = {chance:{n:'Chance', c:'#f08a24'}, communaute:{n:'Communauté', c:'#1fa2b8'}};
+const CARDS = {
+  chance: [
+    {t:'Vous gagnez un terrain !', a:'terrain'},
+    {t:'Vous gagnez une gare !', a:'gare'},
+    {t:'Coup de vent : reculez de 2 cases.'},
+    {t:'Votre trottinette électrique vous emmène 4 cases plus loin.'},
+    {t:'Vous trouvez un billet dans la rue : recevez 30 €.'},
+    {t:'Stationnement sur le trottoir : payez 40 € d\'amende.'},
+    {t:'Échangez une de vos propriétés avec le joueur de votre choix, s\'il accepte.'},
+    {t:'Taxe sur les piscines : payez 25 € par maison que vous possédez.'},
+    {t:'Bon voisinage : chaque joueur vous donne 10 €.'},
+    {t:'Rendez-vous à la gare la plus proche. Si elle est libre, vous pouvez l\'acheter.'},
+    {t:'Joker : gardez cette carte, elle annule un loyer à payer.'},
+    {t:'Votre petite entreprise décolle : recevez 150 €.'},
+    {t:'Panne de GPS : relancez les dés et reculez de ce nombre de cases.'},
+    {t:'Jour férié : tous les joueurs avancent de 3 cases, vous compris.'},
+    {t:'Vélo volé : vous passez votre prochain tour.'},
+    {t:'Ticket gagnant : avancez jusqu\'à la case Départ et recevez 200 €.'}],
+  communaute: [
+    {t:'Tombola du quartier : vous gagnez un terrain !', a:'terrain'},
+    {t:'Loto du village : vous gagnez une gare !', a:'gare'},
+    {t:'Fête des voisins : chaque joueur vous donne 20 €.'},
+    {t:'Concours de pétanque gagné : recevez 50 €.'},
+    {t:'La chaudière est en panne : payez 60 € de réparation.'},
+    {t:'Covoiturage : avancez jusqu\'à la prochaine gare.'},
+    {t:'Vide-grenier : vendez une maison à la banque au prix d\'achat.'},
+    {t:'Cotisation du club de foot : payez 15 €.'},
+    {t:'Remboursement de la mutuelle : recevez 35 €.'},
+    {t:'C\'est votre anniversaire : chaque joueur vous offre 10 €.'},
+    {t:'Jardin partagé : choisissez un joueur, vous recevez tous les deux 25 €.'},
+    {t:'Facture d\'eau : payez 10 € par maison que vous possédez.'},
+    {t:'Bénévolat récompensé : la banque vous offre une maison sur un de vos terrains.'},
+    {t:'L\'ascenseur est en panne : reculez de 3 cases.'},
+    {t:'Prime de fin d\'année : recevez 100 €.'},
+    {t:'Solidarité : donnez 30 € au joueur qui a le moins d\'argent.'}]};
+const BOARD = [
+  ['#8b5a2b', ['Boulevard de Belleville','Rue Lecourbe']],
+  ['#7fc8ee', ['Rue de Vaugirard','Rue de Courcelles','Avenue de la République']],
+  ['#d63c94', ['Boulevard de la Villette','Avenue de Neuilly','Rue de Paradis']],
+  ['#f08a24', ['Avenue Mozart','Boulevard Saint-Michel','Place Pigalle']],
+  ['#e23b2e', ['Avenue Matignon','Boulevard Malesherbes','Avenue Henri-Martin']],
+  ['#f6c915', ['Faubourg Saint-Honoré','Place de la Bourse','Rue La Fayette']],
+  ['#2fa84f', ['Avenue de Breteuil','Avenue Foch','Boulevard des Capucines']],
+  ['#1f3fa8', ['Avenue des Champs-Élysées','Rue de la Paix']]];
+const GARES = ['Gare Montparnasse','Gare de Lyon','Gare du Nord','Gare Saint-Lazare'];
+const GARE_C = '#2b2f3a';
+const defaultProps = () => [
+  ...BOARD.flatMap(([c, names]) => names.map(n => ({n, c, t:'terrain', o:false}))),
+  ...GARES.map(n => ({n, c:GARE_C, t:'gare', o:false}))];
+const shuffled = n => { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+if (!st.mono || typeof st.mono !== 'object') st.mono = {};
+if (!DECKS[st.mono.deck]) st.mono.deck = 'chance';
+if (!st.mono.piles || typeof st.mono.piles !== 'object') st.mono.piles = {};
+if (!Array.isArray(st.mono.props)) st.mono.props = defaultProps();
+st.mono.props = st.mono.props.filter(p => p && typeof p.n === 'string').map(p => ({n:p.n, c: typeof p.c === 'string' && /^#[0-9a-f]{6}$/i.test(p.c) ? p.c : '#9aa0b5', t: p.t === 'gare' ? 'gare' : 'terrain', o: !!p.o}));
+if (Array.isArray(st.hist.monopoly)) st.hist.monopoly = st.hist.monopoly.filter(e => e && Array.isArray(e.v) && (e.v[0] === 'gain' || DECKS[e.v[0]]) && typeof e.v[1] === 'string');
+for (const d in DECKS) { const pl = st.mono.piles[d]; if (!Array.isArray(pl) || pl.some(i => !(i >= 0 && i < CARDS[d].length))) st.mono.piles[d] = shuffled(CARDS[d].length); }
+
+let pending = null;   // 'terrain' ou 'gare' gagné, en attente de recherche
+let pk = null;        // recherche en cours : {type, cur}
+const deckEl = $('deck'), flip = $('flip');
+
+function backHTML(d) {
+  const icon = d === 'chance' ? '<span class="q">?</span>'
+    : '<svg viewBox="0 0 48 40"><path d="M4 18Q24 2 44 18z" fill="#fff" opacity=".9"/><rect x="4" y="18" width="40" height="19" rx="3" fill="#fff"/><rect x="21" y="15" width="6" height="10" rx="1.5" fill="#1fa2b8"/></svg>';
+  return `<div class="bk">${icon}<small>${DECKS[d].n}</small></div>`;
+}
+function renderPile() {
+  const d = st.mono.deck;
+  deckEl.className = 'deck deck-' + d + (deckEl.classList.contains('shuffling') ? ' shuffling' : '');
+  $('pile').innerHTML = [4,3,2,1,0].map(i => `<div class="cb" style="--i:${i};--dx:${(i % 2 ? -1 : 1) * (38 + i * 12)}px;--rt:${(i % 2 ? -1 : 1) * (4 + i * 2)}deg;--dl:${i * 40}ms">${backHTML(d)}</div>`).join('');
+  $('fback').innerHTML = backHTML(d);
+}
+
+function drawCard() {
+  if (rolling || pending || pk) return;
+  const d = st.mono.deck;
+  if (!st.mono.piles[d].length) st.mono.piles[d] = shuffled(CARDS[d].length);
+  const card = CARDS[d][st.mono.piles[d].pop()];
+  save();
+  rolling = true;
+  flip.className = 'flip';
+  renderPile();
+  deckEl.classList.remove('shuffling'); void deckEl.offsetWidth; deckEl.classList.add('shuffling');
+  result.textContent = 'On mélange les cartes…';
+  render();
+  if (!reduce) { let t = 0; const iv = setInterval(() => { tick(400 + rnd(300)); if (++t > 11) clearInterval(iv); }, 120); timers.push(iv); }
+  setTimeout(() => {
+    deckEl.classList.remove('shuffling');
+    $('ffront').innerHTML = `<div class="band">${DECKS[d].n}</div><div class="txt">${esc(card.t)}</div>`
+      + (card.a ? `<div class="act">Appuie sur « Chercher ${card.a === 'gare' ? 'la gare' : 'le terrain'} »</div>` : '');
+    flip.className = 'flip show';
+    requestAnimationFrame(() => requestAnimationFrame(() => { flip.className = 'flip show open'; }));
+  }, reduce ? 60 : 1400);
+  setTimeout(() => {
+    timers.forEach(clearInterval); timers = [];
+    rolling = false;
+    const h = st.hist.monopoly = st.hist.monopoly || [];
+    h.unshift({v:[d, card.t]}); if (h.length > 30) h.length = 30;
+    pending = card.a || null;
+    save();
+    result.textContent = card.a ? `Carte ${DECKS[d].n} : ${card.t}` : `Carte ${DECKS[d].n} tirée. Il reste ${st.mono.piles[d].length} carte${st.mono.piles[d].length > 1 ? 's' : ''} dans la pioche.`;
+    tick(880);
+    try { navigator.vibrate && navigator.vibrate(40); } catch (e) {}
+    render();
+  }, reduce ? 400 : 2200);
+}
+
+// ---------- recherche automatique du terrain ou de la gare gagné ----------
+function startPick() {
+  const type = pending;
+  const all = st.mono.props.filter(p => p.t === type);
+  const word = type === 'gare' ? 'gare' : 'terrain';
+  if (!all.length) { pending = null; result.textContent = `Ta liste ne contient aucun${type === 'gare' ? 'e' : ''} ${word} : ajoute-en en bas de la page.`; render(); return; }
+  if (all.every(p => p.o)) { pending = null; result.textContent = type === 'gare' ? 'Toutes les gares sont déjà occupées : pas de gain cette fois.' : 'Tous les terrains sont déjà occupés : pas de gain cette fois.'; render(); return; }
+  pk = {type, cur:null};
+  pending = null;
+  spinPick();
+}
+function showProp(p) {
+  $('prop').style.setProperty('--pc', p.c);
+  $('pband').textContent = p.t === 'gare' ? 'Gare' : 'Titre de propriété';
+  $('pname').textContent = p.n;
+}
+function spinPick() {
+  if (!pk || rolling) return;
+  const cands = st.mono.props.filter(p => p.t === pk.type);
+  const final = pick(cands);
+  rolling = true; pk.cur = null;
+  $('prop').classList.add('spinning');
+  $('pstat').className = 'pstat'; $('pstat').textContent = 'Recherche…';
+  result.textContent = pk.type === 'gare' ? 'Recherche de ta gare…' : 'Recherche de ton terrain…';
+  render();
+  let delay = 45, elapsed = 0, last = null;
+  const step = () => {
+    if (elapsed >= (reduce ? 0 : 1800)) return finishPick(final);
+    let p; do { p = pick(cands); } while (cands.length > 1 && p === last);
+    last = p; showProp(p); tick(600 + rnd(200));
+    elapsed += delay; delay = Math.min(delay * 1.13, 320);
+    setTimeout(step, delay);
+  };
+  step();
+}
+function finishPick(p) {
+  rolling = false;
+  pk.cur = p;
+  showProp(p);
+  $('prop').classList.remove('spinning');
+  const st2 = $('pstat');
+  if (p.o) { st2.className = 'pstat taken'; st2.textContent = 'Déjà occupé : relance !'; result.textContent = `${p.n} est déjà occupé${p.t === 'gare' ? 'e' : ''}. Appuie sur Relancer.`; }
+  else { st2.className = 'pstat free'; st2.textContent = 'Libre !'; result.textContent = `${p.n} est libre : appuie sur Valider.`; tick(880); }
+  try { navigator.vibrate && navigator.vibrate(p.o ? [30, 60, 30] : 40); } catch (e) {}
+  render();
+}
+function validatePick() {
+  if (!pk || rolling || !pk.cur || pk.cur.o) return;
+  const p = pk.cur;
+  p.o = true;
+  const h = st.hist.monopoly = st.hist.monopoly || [];
+  h.unshift({v:['gain', p.n]}); if (h.length > 30) h.length = 30;
+  save();
+  pk = null;
+  result.textContent = `${p.n} est à toi ! C'est maintenant marqué « Occupé » dans la liste.`;
+  render(); renderProps();
+}
+
+// ---------- liste des terrains et gares ----------
+function renderProps() {
+  const ps = st.mono.props;
+  $('plist').innerHTML = ps.map((p, i) => `<li><span class="dot" style="background:${p.c}"></span><input type="text" maxlength="40" data-i="${i}" value="${esc(p.n)}" aria-label="${p.t === 'gare' ? 'Gare' : 'Terrain'} ${i + 1}"><button type="button" class="own" data-i="${i}" aria-pressed="${p.o}">${p.o ? 'Occupé' : 'Libre'}</button><button type="button" class="del" data-i="${i}" aria-label="Supprimer">×</button></li>`).join('');
+  renderMono();
+}
+function renderMono() {
+  const mono = st.mode === 'monopoly';
+  diceBox.hidden = mono;
+  deckEl.hidden = !mono;
+  if (!mono) { $('pickBtns').hidden = true; $('findBtn').hidden = true; rollBtn.hidden = false; return; }
+  if (!$('pile').innerHTML || !deckEl.classList.contains('deck-' + st.mono.deck)) renderPile();
+  $('pile').hidden = !!pk; flip.hidden = !!pk; $('prop').hidden = !pk;
+  $('pickBtns').hidden = !pk;
+  $('findBtn').hidden = !pending || !!pk;
+  $('findBtn').textContent = pending === 'gare' ? 'Chercher la gare' : 'Chercher le terrain';
+  rollBtn.hidden = !!(pending || pk);
+  rollBtn.textContent = "Tirer une carte";
+  const taken = pk && pk.cur && pk.cur.o;
+  $('reroll').disabled = rolling;
+  $('reroll').classList.toggle('hot', !!taken);
+  $('validate').disabled = rolling || !pk || !pk.cur || pk.cur.o;
+  document.querySelectorAll('#opts button').forEach(b => b.disabled = rolling || !!pending || !!pk);
+  const ps = st.mono.props, free = ps.filter(p => !p.o).length;
+  $('propCount').textContent = `${free} libre${free > 1 ? 's' : ''} sur ${ps.length}`;
+  $('pileCount').textContent = Object.entries(DECKS).map(([k, d]) => `${d.n} : ${st.mono.piles[k].length} carte${st.mono.piles[k].length > 1 ? 's' : ''}`).join(' · ');
+}
+function twoTap(btn, label, action) {
+  if (btn.dataset.armed) { clearTimeout(+btn.dataset.armed); delete btn.dataset.armed; btn.textContent = label; btn.classList.remove('warn'); action(); return; }
+  btn.textContent = 'Appuie encore pour confirmer'; btn.classList.add('warn');
+  btn.dataset.armed = setTimeout(() => { delete btn.dataset.armed; btn.textContent = label; btn.classList.remove('warn'); }, 4000);
+}
+$('findBtn').addEventListener('click', startPick);
+$('reroll').addEventListener('click', spinPick);
+$('validate').addEventListener('click', validatePick);
+$('plist').addEventListener('input', e => { const i = +e.target.dataset.i; if (!isNaN(i) && st.mono.props[i]) { st.mono.props[i].n = e.target.value; save(); } });
+$('plist').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const i = +b.dataset.i, p = st.mono.props[i]; if (!p || (pk && pk.cur === p && rolling)) return;
+  if (b.classList.contains('own')) { p.o = !p.o; save(); renderProps(); if (pk && pk.cur === p) finishPick(p); }
+  if (b.classList.contains('del')) { if (pk) return; st.mono.props.splice(i, 1); save(); renderProps(); }
+});
+$('addT').addEventListener('click', () => { st.mono.props.push({n:'Nouveau terrain', c:'#9aa0b5', t:'terrain', o:false}); save(); renderProps(); const ins = $('plist').querySelectorAll('input'); ins[ins.length - 1].select(); });
+$('addG').addEventListener('click', () => { st.mono.props.push({n:'Nouvelle gare', c:GARE_C, t:'gare', o:false}); save(); renderProps(); const ins = $('plist').querySelectorAll('input'); ins[ins.length - 1].select(); });
+$('freeAll').addEventListener('click', e => twoTap(e.currentTarget, 'Tout remettre libre', () => { st.mono.props.forEach(p => p.o = false); save(); renderProps(); }));
+$('origList').addEventListener('click', e => { if (pk) return; twoTap(e.currentTarget, 'Revenir à la liste d\'origine', () => { st.mono.props = defaultProps(); save(); renderProps(); }); });
+$('reshuffle').addEventListener('click', () => { for (const d in DECKS) st.mono.piles[d] = shuffled(CARDS[d].length); save(); result.textContent = 'Les deux pioches sont remélangées.'; render(); });
 
 // ---------- remise à zéro (lettres) ----------
 const ZERO = '↺ Remise à zéro';
@@ -534,7 +788,7 @@ $('opts').addEventListener('click', e => {
   if (k === 'sides') st.sides = +v;
   if (k === 'houses') st.houses = v;
   if (k === 'players') st.players = +v;
-  if (k === 'speed') st.speed = +v;
+  if (k === 'deck') { st.mono.deck = v; $('flip').className = 'flip'; }
   save(); renderOpts(); buildDice(); render();
 });
 rollBtn.addEventListener('click', () => (st.mode === 'lettres' && !available().length)
@@ -575,6 +829,7 @@ addEventListener('hashchange', () => { const m = location.hash.slice(1); if (MOD
 
 renderEdit();
 setMode(st.mode);
+renderProps();
 
 // Mode hors ligne (PWA)
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
