@@ -210,7 +210,8 @@ h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.1;margin:0;text-wra
         <div class="row"><h2>Joueurs</h2><span class="hint" id="cCount"></span></div>
         <ul class="plist" id="cPlayers"></ul>
         <p class="hint" id="cEmpty">Personne n'a encore rejoint. Les noms apparaissent ici dès qu'un téléphone se connecte.</p>
-        <div class="row" style="margin-top:6px"><span>Cartes au départ</span><span id="cStartN"></span></div>
+        <div class="row" style="margin-top:6px"><span>Nombre de joueurs</span><span id="cMaxN"></span></div>
+        <div class="row" style="margin-top:8px"><span>Cartes par joueur au départ</span><span id="cStartN"></span></div>
         <div class="row" style="margin-top:16px"><button class="btn" id="cNewCode" type="button">Nouveau code</button><button class="btn yel" id="cStart" type="button">Lancer la partie</button></div>
         <div class="row" style="margin-top:14px;justify-content:center"><button class="btn local" id="cLocal" type="button">+ Joueur sans internet (même Wi-Fi)</button></div>
       </div>
@@ -354,7 +355,8 @@ function cSave() { ls.set('elem-central', C); }
 function cInit() {
   show('central');
   C = ls.get('elem-central', null);
-  if (!C || !Array.isArray(C.players)) C = {code: newCode(), phase:'lobby', players:[], startN:7};
+  if (!C || !Array.isArray(C.players)) C = {code: newCode(), phase:'lobby', players:[], startN:7, maxN:4};
+  if (!(C.maxN >= 1 && C.maxN <= 6)) C.maxN = 4;
   C.players.forEach(p => p.online = false);
   cConnect(0);
   cRender();
@@ -389,9 +391,14 @@ function cRender() {
     }
     $('cPlayers').innerHTML = C.players.map((p, i) => `<li><span class="on${p.online ? '' : ' off'}"></span><span class="n">${esc(p.name)}</span><button class="x" type="button" data-kick="${i}" aria-label="Retirer ${esc(p.name)}">×</button></li>`).join('');
     $('cEmpty').hidden = C.players.length > 0;
-    $('cCount').textContent = `${C.players.length} / 8`;
+    $('cCount').textContent = `${C.players.length} / ${C.maxN}`;
+    $('cMaxN').innerHTML = `<div class="seg">${[1,2,3,4,5,6].map(n => `<button type="button" data-max="${n}" aria-pressed="${C.maxN === n}"${n < C.players.length ? ' disabled' : ''}>${n}</button>`).join('')}</div>`;
     $('cStartN').innerHTML = `<div class="seg">${[5,7,9].map(n => `<button type="button" data-n="${n}" aria-pressed="${C.startN === n}">${n}</button>`).join('')}</div>`;
-    $('cStart').disabled = C.players.filter(p => p.online).length < 2;
+    const on = C.players.filter(p => p.online).length;
+    $('cStart').disabled = on < 1;
+    $('cStart').textContent = on < C.maxN ? `Lancer à ${on} joueur${on > 1 ? 's' : ''}` : 'Lancer la partie';
+    $('cEmpty').textContent = on < C.maxN ? `En attente de ${C.maxN - on} joueur${C.maxN - on > 1 ? 's' : ''}… Les noms apparaissent ici dès qu'un téléphone se connecte.` : 'Tout le monde est là !';
+    $('cEmpty').hidden = false;
     return;
   }
   if (C.phase === 'play') {
@@ -425,7 +432,7 @@ function cHandle(conn, d) {
     let p = C.players.find(x => x.tok === tok);
     if (!p) {
       if (C.phase !== 'lobby') { conn.send({t:'refus', msg:'La partie a déjà commencé. Attends la prochaine manche.'}); return; }
-      if (C.players.length >= 8) { conn.send({t:'refus', msg:'La table est complète (8 joueurs).'}); return; }
+      if (C.players.length >= C.maxN) { conn.send({t:'refus', msg:`La table est complète (${C.maxN} joueur${C.maxN > 1 ? 's' : ''}).`}); return; }
       p = {tok, name, hand: [], said: false}; C.players.push(p);
     } else if (C.phase === 'lobby') p.name = name;
     p.online = true; conns.set(tok, conn);
@@ -448,6 +455,7 @@ function cHandle(conn, d) {
       if (p.hand.length === 1) { p.said = !!p.pre; } else p.said = false;
       p.pre = false;
       const n = C.players.length, next = (C.turn + C.dir + n) % n;
+      if (n === 1 && c.k !== 'n') { msg += ' (Seul à la table : la carte n\'a pas d\'effet.)'; cAdvance(1); C.msg = msg + ' À toi de rejouer.'; beep(700); break; }
       switch (c.k) {
         case 'gel': msg += ` ${esc(C.players[next].name)} passe son tour.`; cAdvance(2); break;
         case 'miroir': C.dir *= -1; msg += ' Le sens change.'; cAdvance(n === 2 ? 2 : 1); break;
@@ -513,7 +521,7 @@ function cPenalty(j, why) {
 }
 function cDeal() {
   C.players = C.players.filter(p => p.online);
-  if (C.players.length < 2) return toast('Il faut au moins 2 joueurs connectés.');
+  if (C.players.length < 1) return toast('Il faut au moins un joueur connecté.');
   C.deck = newDeck(); C.discard = []; C.dir = 1; C.drew = false; C.winner = null; C.die = null;
   C.players.forEach(p => { p.hand = []; p.said = false; p.pre = false; });
   for (let k = 0; k < C.startN; k++) C.players.forEach((_, j) => cGive(j, 1));
@@ -536,6 +544,7 @@ $('cStop').addEventListener('click', e => {
 });
 $('cNewCode').addEventListener('click', () => { C.code = newCode(); C.players = []; conns.clear(); cSave(); cConnect(0); cRender(); });
 $('cPlayers').addEventListener('click', e => { const b = e.target.closest('[data-kick]'); if (!b) return; const p = C.players.splice(+b.dataset.kick, 1)[0]; const c = conns.get(p.tok); if (c) { try { c.send({t:'refus', msg:'La centrale t\'a retiré de la partie.'}); } catch (x) {} conns.delete(p.tok); } cRender(); cBroadcast(); });
+$('cMaxN').addEventListener('click', e => { const b = e.target.closest('[data-max]'); if (b) { C.maxN = +b.dataset.max; cSave(); cRender(); } });
 $('cStartN').addEventListener('click', e => { const b = e.target.closest('[data-n]'); if (b) { C.startN = +b.dataset.n; cSave(); cRender(); } });
 
 // ================= JOUEUR =================
@@ -618,7 +627,7 @@ function pPlay(el) {
   if (!P || P.pub.turn !== P.me) { toast("Ce n'est pas ton tour."); return; }
   const c = P.hand.find(x => x.id === +el.dataset.id); if (!c) return;
   if (!playable(c, P.pub.top, P.pub.fam)) { toast('Cette carte ne va pas : même famille ou même nombre.'); buzz(80); return; }
-  if (c.k === 'echange') return targetPicker('Échanger ta main avec…', t => famPicker(f => pSend({t:'play', id: c.id, fam: f, target: t})));
+  if (c.k === 'echange' && P.pub.players.length > 1) return targetPicker('Échanger ta main avec…', t => famPicker(f => pSend({t:'play', id: c.id, fam: f, target: t})));
   if (ACT[c.k] && ACT[c.k].w) return famPicker(f => pSend({t:'play', id: c.id, fam: f}));
   pSend({t:'play', id: c.id});
 }
